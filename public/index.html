@@ -6,6 +6,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1b1033">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://www.kickflipcity.com/">
+<meta name="description" content="Kickflip City is a free mobile-first isometric skateboarding game. Land tricks, grind rails, win competitions and spend your cash on boards, clothes and helmets.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kickflip City">
+<meta property="og:title" content="Kickflip City: free isometric skateboarding game">
+<meta property="og:description" content="Skate the streets. Win the comps. Buy the gear. Plays in your phone browser.">
+<meta property="og:url" content="https://www.kickflipcity.com/">
+<meta property="og:image" content="https://www.kickflipcity.com/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kickflip City logo on a neon purple isometric grid">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kickflip City: free isometric skateboarding game">
+<meta name="twitter:description" content="Skate the streets. Win the comps. Buy the gear. Plays in your phone browser.">
+<meta name="twitter:image" content="https://www.kickflipcity.com/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"A mobile-first isometric skateboarding game with tricks, grinds, competitions and a gear shop.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap">
 <title>Kickflip City</title>
@@ -70,6 +90,7 @@ h2{font-style:italic;font-weight:700;margin:6px 0 10px;color:var(--cyan)}
 .row .r{color:var(--green);font-weight:700;font-family:var(--disp);white-space:nowrap}
 .medal{font-size:20px}
 #prev{display:block;margin:0 auto 12px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px}
+.badge{display:inline-block;min-height:44px;line-height:38px;margin:4px;padding:0 14px;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);background:var(--gold);color:var(--ink);font:700 italic 13px var(--disp);text-decoration:none}
 .cashbig{text-align:center;font-size:24px;font-weight:700;font-family:var(--disp);color:var(--green);font-style:italic;text-shadow:2px 2px 0 var(--ink)}
 </style>
 </head>
@@ -742,7 +763,7 @@ $('menuBtn').addEventListener('click',()=>{if(state==='play'){sfx('ui');openMenu
 function titleScreen(){
  ov.innerHTML=`<div class="panel"><h1>KICKFLIP<br>CITY</h1><div class="sub">Skate the streets. Win the comps. Buy the gear.</div>
  <canvas id="prev" width="220" height="150" style="width:220px;height:150px"></canvas>
- <button class="btn" data-a="start">SKATE!</button>${howTo()}</div>`;ov.classList.add('show');drawPreview();
+ <button class="btn" data-a="start">SKATE!</button>${howTo()}<div style="text-align:center;margin-top:14px"><a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a> <a class="badge" href="/privacy">Privacy</a></div></div>`;ov.classList.add('show');drawPreview();
 }
 
 // ================= LOOP =================
