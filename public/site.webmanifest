@@ -1,7 +1,7 @@
 {
   "name": "Kickflip City",
   "short_name": "Kickflip City",
-  "description": "A mobile-first isometric skateboarding game. Land tricks, grind rails, win comps and upgrade your gear.",
+  "description": "A mobile-first 3D skateboarding game. Land tricks, grind rails, win comps and upgrade your gear.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
