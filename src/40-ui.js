@@ -35,11 +35,11 @@ function renderMenu(){
 function drawPreview(){const c=$('prev');if(!c)return;const g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.width=220*d;c.height=150*d;g.scale(d*1.9,d*1.9);drawSkater(g,58,66,.3,{eq:save.eq});}
 ov.addEventListener('click',e=>{
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;sfx('ui');
- if(a==='resume'||a==='start'){hideOv();updHud();if(a==='start')dress();}
+ if(a==='resume'||a==='start'){hideOv();updHud();if(a==='start'){dress();track('game_start');}}
  else if(a==='tab'){mTab=t.dataset.t;renderMenu();}
  else if(a==='cat'){mCat=t.dataset.c;renderMenu();}
- else if(a==='buy'){const it=item(mCat,t.dataset.id);if(save.cash>=it.price&&!save.owned.includes(it.id)){save.cash-=it.price;save.owned.push(it.id);save.eq[mCat]=it.id;persist();dress();updHud();sfx('cash');toast(`Bought ${it.name}!`);}renderMenu();}
- else if(a==='equip'){save.eq[mCat]=t.dataset.id;persist();dress();renderMenu();}
+ else if(a==='buy'){const it=item(mCat,t.dataset.id);if(save.cash>=it.price&&!save.owned.includes(it.id)){save.cash-=it.price;save.owned.push(it.id);save.eq[mCat]=it.id;track('purchase_item',{item_id:it.id,category:mCat,price:it.price});persist();dress();updHud();sfx('cash');toast(`Bought ${it.name}!`);}renderMenu();}
+ else if(a==='equip'){track('gear_equipped',{item_id:t.dataset.id,category:mCat});save.eq[mCat]=t.dataset.id;persist();dress();renderMenu();}
  else if(a==='sound'){save.sound=!save.sound;persist();renderMenu();}
  else if(a==='reset'){if(t.dataset.sure){save=defSave();persist();score=0;updHud();dress();renderMenu();}else{t.dataset.sure=1;t.textContent='TAP AGAIN TO CONFIRM';}}
  else if(a==='startComp')startRun(t.dataset.f);

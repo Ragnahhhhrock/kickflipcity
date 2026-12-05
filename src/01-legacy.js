@@ -35,6 +35,7 @@ const item=(c,id)=>ITEMS[c].find(i=>i.id===id)||ITEMS[c][0];
 const SK='kickflipcity.v1';
 function defSave(){return{cash:0,owned:['b0','s0','p0','h0'],eq:{board:'b0',shirt:'s0',pants:'p0',helmet:'h0'},ch:{},medals:{},best:0,coins:0,sound:true};}
 let save;try{save=Object.assign(defSave(),JSON.parse(localStorage.getItem(SK)||'{}'));}catch(e){save=defSave();}
+function track(n,p){try{if(typeof gtag==="function")gtag("event",n,p||{});}catch(e){}}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){}}
 function addCash(n){save.cash+=n;persist();updHud();}
 
@@ -67,7 +68,7 @@ const CH=[
  {id:'medal',n:'Podium',d:'Win any medal in a competition',r:250,ev:'comp',f:e=>e.medal>=1},
  {id:'gold3',n:'Gold Rush',d:'Win gold in all 3 competitions',r:1000,ev:'comp',f:e=>e.golds>=3},
 ];
-function chk(ev,e){for(const c of CH){if(c.ev!==ev||save.ch[c.id])continue;if(c.f(e)){save.ch[c.id]=true;toast(`★ CHALLENGE: ${c.n} <span style="color:#1b6b34">+$${c.r}</span>`);addCash(c.r);sfx('win');}}}
+function chk(ev,e){for(const c of CH){if(c.ev!==ev||save.ch[c.id])continue;if(c.f(e)){save.ch[c.id]=true;track('challenge_complete',{challenge:c.id});toast(`★ CHALLENGE: ${c.n} <span style="color:#1b6b34">+$${c.r}</span>`);addCash(c.r);sfx('win');}}}
 
 const shc={};
 function shade(hex,f){const key=hex+f;if(shc[key])return shc[key];const n=parseInt(hex.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>Math.min(255,Math.round(v*f)));return shc[key]=`rgb(${c})`;}

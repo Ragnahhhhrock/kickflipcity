@@ -28,13 +28,13 @@ const GRABS={n:['Indy',120],l:['Melon',120],r:['Tailgrab',110],u:['Nosegrab',110
 // ================= TRICKS / COMBO / SPECIAL =================
 function addTrick(name,pts,grind){
  const n=combo.cnt[name]||0;combo.cnt[name]=n+1;let v=Math.max(10,Math.round(pts/(1+n*.6)/5)*5);if(specT>0)v*=2;
- combo.list.push({name,pts:v});combo.base+=v;if(grind)combo.grind+=v;
+ combo.list.push({name,pts:v});track('trick_landed',{trick:name,grind:grind?1:0});combo.base+=v;if(grind)combo.grind+=v;
  if(specT<=0){spec=Math.min(100,spec+v/9);if(spec>=100){specT=10;toast('★ SPECIAL! Double points');sfx('win');}}
  showCombo();
 }
 function bankCombo(){
  const m=combo.list.length,tot=combo.base*m;
- if(tot>0){score+=tot;if(score>save.best)save.best=score;const c=Math.max(1,Math.floor(tot/80));addCash(c);sfx('cash');
+ if(tot>0){score+=tot;if(score>save.best)save.best=score;const c=Math.max(1,Math.floor(tot/80));addCash(c);sfx('cash');if(comp){comp.maxCombo=Math.max(comp.maxCombo||0,tot);}
   const add=comp?(comp.rule==='grind'?combo.grind*m:tot):0;if(comp){comp.score+=add;checkGoals();}
   banner(`+${fmt(tot)}  $${c}`,'#7dff9a');chk('combo',{n:m,total:tot,grinds:combo.grinds});}
  combo=newCombo();showCombo();updHud();
@@ -48,12 +48,12 @@ function showCombo(){const c=$('comboTxt');if(!combo.list.length){c.style.displa
 // ================= GOALS / RUNS =================
 let goals=[];
 function mkGoals(r){return[{t:`Score ${fmt(r.med[0])}`,r:100,f:()=>comp.score>=r.med[0],d:false},{t:'Collect C-I-T-Y',r:150,f:()=>letters.every(l=>l.got)||comp.cityDone,d:false},{t:'3 grinds in one combo',r:100,f:()=>combo.grinds>=3||comp.g3,d:false}];}
-function checkGoals(){if(!comp)return;if(combo.grinds>=3)comp.g3=true;for(const g of goals)if(!g.d&&g.f()){g.d=true;addCash(g.r);toast(`GOAL: ${g.t} <span class="gr">+$${g.r}</span>`);sfx('win');}renderGoals();}
+function checkGoals(){if(!comp)return;if(combo.grinds>=3)comp.g3=true;for(const g of goals)if(!g.d&&g.f()){g.d=true;track('goal_complete',{goal:g.t.replace(/[0-9,]+/,'N')});addCash(g.r);toast(`GOAL: ${g.t} <span class="gr">+$${g.r}</span>`);sfx('win');}renderGoals();}
 function renderGoals(){const e=$('goals');if(!comp){e.innerHTML='';return;}e.innerHTML=goals.map(g=>`<div class="${g.d?'gd':''}">${g.d?'✓ ':'○ '}${g.t}</div>`).join('');}
-function startRun(id){const r=RUNS.find(q=>q.id===id);comp={id,r,rule:r.rule,t:r.time,score:0,g3:false,cityDone:false};goals=mkGoals(r);for(const l of letters)l.m.visible=true,l.got=false;hideOv();toast(`${r.name}: GO!`);sfx('win');renderGoals();}
+function startRun(id){const r=RUNS.find(q=>q.id===id);comp={id,r,rule:r.rule,t:r.time,score:0,g3:false,cityDone:false};track('run_start',{run:id});track('competition_entered',{run:id});goals=mkGoals(r);for(const l of letters)l.m.visible=true,l.got=false;hideOv();toast(`${r.name}: GO!`);sfx('win');renderGoals();}
 function endRun(){
  if(P.st==='ground')bankCombo();const c=comp;comp=null;const r=c.r;let medal=0;r.med.forEach((v,n)=>{if(c.score>=v)medal=n+1;});
- const prev=save.medals[r.id]||0,full=[0,150,300,600][medal],pay=medal>prev?full:Math.floor(full/4);
+ track('run_end',{run:r.id,score:c.score,best_combo:c.maxCombo||0,medal:medal});const prev=save.medals[r.id]||0,full=[0,150,300,600][medal],pay=medal>prev?full:Math.floor(full/4);
  if(medal>prev)save.medals[r.id]=medal;if(pay)addCash(pay);persist();sfx(medal?'win':'bail');renderGoals();
  showOv(`<div class="panel"><h2>${r.name}: TIME!</h2><div class="cashbig">${fmt(c.score)} pts</div><div style="text-align:center;font-size:60px;margin:10px">${['😵','🥉','🥈','🥇'][medal]}</div><div class="cashbig">${medal?'+$'+pay:'No medal. Try again!'}</div><button class="btn" data-a="resume">KEEP SKATING</button></div>`);
  chk('comp',{medal,golds:RUNS.filter(q=>save.medals[q.id]===3).length});
