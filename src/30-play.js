@@ -1,6 +1,6 @@
 // ================= PLAYER STATE =================
 const G=24,SPAWN={x:0,z:0,h:-Math.PI/2};
-const P={x:0,y:0,z:0,vx:0,vz:0,vy:0,h:-Math.PI/2,s:0,face:-Math.PI/2,st:'ground',charge:0,charging:false,air:null,gr:null,man:null,bailT:0,groundT:9,gvy:0,shopLock:true,flagLock:0,crouch:0,lean:0,prevY:0};
+const P={x:0,y:0,z:0,vx:0,vz:0,vy:0,h:-Math.PI/2,s:0,face:-Math.PI/2,st:'ground',charge:0,charging:false,air:null,gr:null,man:null,bailT:0,groundT:9,gvy:0,shopLock:true,flagLock:0,inv:0,bailMax:1.3,crouch:0,lean:0,prevY:0};
 let combo={list:[],base:0,grind:0,cnt:{},grinds:0},comp=null,spec=0,specT=0,shake=0,camA=P.h,camShake=0;
 const newCombo=()=>({list:[],base:0,grind:0,cnt:{},grinds:0});
 // ================= INPUT =================
@@ -50,7 +50,7 @@ let goals=[];
 function mkGoals(r){return[{t:`Score ${fmt(r.med[0])}`,r:100,f:()=>comp.score>=r.med[0],d:false},{t:'Collect C-I-T-Y',r:150,f:()=>letters.every(l=>l.got)||comp.cityDone,d:false},{t:'3 grinds in one combo',r:100,f:()=>combo.grinds>=3||comp.g3,d:false}];}
 function checkGoals(){if(!comp)return;if(combo.grinds>=3)comp.g3=true;for(const g of goals)if(!g.d&&g.f()){g.d=true;track('goal_complete',{goal:g.t.replace(/[0-9,]+/,'N')});addCash(g.r);toast(`GOAL: ${g.t} <span class="gr">+$${g.r}</span>`);sfx('win');}renderGoals();}
 function renderGoals(){const e=$('goals');if(!comp){e.innerHTML='';return;}e.innerHTML=goals.map(g=>`<div class="${g.d?'gd':''}">${g.d?'✓ ':'○ '}${g.t}</div>`).join('');}
-function startRun(id){const r=RUNS.find(q=>q.id===id);comp={id,r,rule:r.rule,t:r.time,score:0,g3:false,cityDone:false};track('run_start',{run:id});track('competition_entered',{run:id});goals=mkGoals(r);for(const l of letters)l.m.visible=true,l.got=false;hideOv();toast(`${r.name}: GO!`);sfx('win');renderGoals();}
+function startRun(id){const r=RUNS.find(q=>q.id===id);comp={id,r,rule:r.rule,t:r.time,score:0,g3:false,cityDone:false};P.inv=2;track('run_start',{run:id});track('competition_entered',{run:id});goals=mkGoals(r);for(const l of letters)l.m.visible=true,l.got=false;hideOv();toast(`${r.name}: GO!`);sfx('win');renderGoals();}
 function endRun(){
  if(P.st==='grind'){const d=P.gr;endGrind();P.st='ground';P.h=Math.atan2(d.uz*d.dir,d.ux*d.dir);P.s=d.s;}if(P.st==='ground'||P.st==='manual'||combo.list.length)bankCombo();const c=comp;comp=null;const r=c.r;let medal=0;r.med.forEach((v,n)=>{if(c.score>=v)medal=n+1;});
  track('run_end',{run:r.id,score:c.score,best_combo:c.maxCombo||0,medal:medal});const prev=save.medals[r.id]||0,full=[0,150,300,600][medal],pay=medal>prev?full:Math.floor(full/4);
@@ -96,7 +96,7 @@ function tryGrind(){
 function endGrind(){const gr=P.gr;addTrick(gr.name,100+Math.floor(gr.time*220),true);combo.grinds++;chk('grind',{time:gr.time});checkGoals();P.gr=null;}
 function endManual(ok){const m=P.man;if(m&&m.time>.4){addTrick('Manual',80+Math.floor(m.time*160));}P.man=null;if(P.st==='manual')P.st='ground';}
 function update(dt){
- time+=dt;const b=item('board',save.eq.board),maxS=9+(b.spd-5)*.7;const[jx,jy]=readStick();P.prevY=P.y;
+ time+=dt;if(P.inv>0)P.inv-=dt;const b=item('board',save.eq.board),maxS=9+(b.spd-5)*.7;const[jx,jy]=readStick();P.prevY=P.y;
  if(P.flagLock>0)P.flagLock-=dt;
  if(P.st==='ground'||P.st==='manual'){
   const man=P.st==='manual';
@@ -145,9 +145,10 @@ function update(dt){
   }
  }else if(P.st==='bail'){
   P.bailT-=dt;if(inp.ollieDown&&P.bailMax-P.bailT>.5)P.bailT=0;P.vy-=G*dt;P.y=Math.max(getH(P.x,P.z),P.y+P.vy*dt);if(P.y<=getH(P.x,P.z))P.vy=0;
-  if(P.bailT<=0){P.st='ground';P.s=0;P.groundT=9;P.gvy=0;P.y=getH(P.x,P.z);}
+  if(P.bailT<=0){P.inv=1.3;P.st='ground';P.s=0;P.groundT=9;P.gvy=0;P.y=getH(P.x,P.z);}
  }
  if(P.st!=='ground'){P.charging=false;P.charge=0;}
+ trafficUpdate(dt);trafficCheck();
  // specials
  if(specT>0){specT-=dt;spec=Math.max(0,specT*10);if(specT<=0){spec=0;}}
  // pickups
@@ -175,6 +176,7 @@ function animate(dt){
   if(a.grab){crouch=1;armL=1.9;boardLift=.2;}}
  else if(p.st==='grind'){crouch=.35;lean=p.gr.bal*.5;armL=-.6;armR=.6;}
  else if(p.st==='bail'){const k=clamp(1-p.bailT/(p.bailMax||1.3),0,1);sk.root.rotation.z=Math.min(1.5,k*5);sk.root.position.y+=.25;sk.yaw.rotation.y+=k*8;}
+ sk.root.visible=!(P.inv>0&&Math.floor(time*14)%2===0&&p.st!=='bail'&&state==='play');
  sk.legL.scale.y=sk.legR.scale.y=1-crouch*.28;sk.legL.position.y=sk.legR.position.y=.5-crouch*.11;
  sk.torso.position.y=.82-crouch*.22;sk.torso.rotation.z=lean+(p.st==='ground'?-Math.min(.25,p.s*.02):0);sk.torso.rotation.x=0;
  sk.body.rotation.z=-tilt*.4;
@@ -189,7 +191,7 @@ function animate(dt){
  const ch=getH(cx,cz);if(ch+.8>cy-hgt*.5)cy=ch+hgt*.7+.8;
  cam.position.x+=(cx-cam.position.x)*(1-Math.exp(-9*dt));cam.position.y+=(cy-cam.position.y)*(1-Math.exp(-6*dt));cam.position.z+=(cz-cam.position.z)*(1-Math.exp(-9*dt));
  if(shake>0){cam.position.x+=(Math.random()-.5)*.25;cam.position.y+=(Math.random()-.5)*.25;}
- {const f=62+Math.min(1,sp/14)*10+(specT>0?4:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-4*dt));cam.updateProjectionMatrix();}}
+ {const f=(cam.baseFov||62)+Math.min(1,sp/14)*10+(specT>0?4:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-4*dt));cam.updateProjectionMatrix();}}
  cam.lookAt(p.x+Math.cos(camA)*3,p.y+1.2,p.z+Math.sin(camA)*3);
  for(const c of coins)if(c.on){c.m.rotation.y=time*3;c.m.position.y=getH(c.x,c.z)+.9+Math.sin(time*3+c.x)*.12;}
  for(const l of letters)if(!l.got)l.m.position.y=l.y+Math.sin(time*2.5)*.18;

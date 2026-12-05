@@ -3,7 +3,7 @@ const cv=$('game');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:Math.min(devicePixelRatio||1,2)<2,powerPreference:'high-performance'});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b1033);scene.fog=new THREE.Fog(0x1b1033,45,120);
 const cam=new THREE.PerspectiveCamera(62,1,.1,200);
-function resize(){const d=Math.min(devicePixelRatio||1,1.75);renderer.setPixelRatio(d);renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?72:58;cam.updateProjectionMatrix();}
+function resize(){const d=Math.min(devicePixelRatio||1,1.75);renderer.setPixelRatio(d);renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.baseFov=cam.aspect<1?72:58;cam.fov=cam.baseFov;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 const grad=new THREE.DataTexture(new Uint8Array([70,70,70,255,150,150,150,255,255,255,255,255]),3,1,THREE.RGBAFormat);grad.minFilter=grad.magFilter=THREE.NearestFilter;grad.needsUpdate=true;
 scene.add(new THREE.HemisphereLight(0xb9a8ff,0x2a1a4d,1.0));

@@ -2,7 +2,7 @@
 const ov=$('ov');
 function showOv(h){ov.innerHTML=h;ov.classList.add('show');ov.scrollTop=0;if(state==='play')state='menu';}
 function hideOv(){ov.classList.remove('show');state='play';inp.ollieHeld=false;inp.grabHeld=false;}
-function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);setTimeout(()=>d.remove(),2600);}
+function toast(h){const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('toast').appendChild(d);while($('toast').children.length>3)$('toast').firstChild.remove();setTimeout(()=>d.remove(),2600);}
 function updHud(){$('cash').textContent='$'+fmt(save.cash);$('score').textContent=state==='title'?'':'SCORE '+fmt(score);}
 let mTab='shop',mCat='board';
 function openMenu(tab){mTab=tab||mTab;renderMenu();}
@@ -35,7 +35,7 @@ function renderMenu(){
 function drawPreview(){const c=$('prev');if(!c)return;const g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.width=220*d;c.height=150*d;g.scale(d*1.9,d*1.9);drawSkater(g,58,66,.3,{eq:save.eq});}
 ov.addEventListener('click',e=>{if(e.target.closest('[data-coffee]')){track('coffee_click');return;}
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;sfx('ui');
- if(a==='resume'||a==='start'){hideOv();updHud();if(a==='start'){dress();track('game_start');}}
+ if(a==='resume'||a==='start'){hideOv();updHud();if(a==='start'){dress();P.inv=2.5;track('game_start');}}
  else if(a==='tab'){mTab=t.dataset.t;renderMenu();}
  else if(a==='cat'){mCat=t.dataset.c;renderMenu();}
  else if(a==='buy'){const it=item(mCat,t.dataset.id);if(save.cash>=it.price&&!save.owned.includes(it.id)){save.cash-=it.price;save.owned.push(it.id);save.eq[mCat]=it.id;track('purchase_item',{item_id:it.id,category:mCat,price:it.price});persist();dress();updHud();sfx('cash');toast(`Bought ${it.name}!`);}renderMenu();}
@@ -50,4 +50,4 @@ function titleScreen(){
  <canvas id="prev" width="220" height="150" style="width:220px;height:150px"></canvas>
  <button class="btn" data-a="start">SKATE!</button>${howTo()}<div style="text-align:center;margin-top:14px"><a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a> <a class="badge coffee" href="https://buy.stripe.com/28E28jfGF1lH4gUdGYaAw0h" target="_blank" rel="noopener" data-coffee>☕ Buy me a coffee $5</a> <a class="badge" href="/privacy">Privacy</a></div></div>`;ov.classList.add('show');drawPreview();
 }
-function howTo(){return`<div class="how"><b>Left thumb</b>: drag left or right to steer, up to push hard, down to brake.<br><b>OLLIE</b>: hold to crouch, release to jump. Tap it on a rail to hop off.<br><b>In the air</b>: tap <b>FLIP</b> (stick direction picks the trick) or hold <b>GRAB</b>. Stick left or right spins.<br><b>Grind</b>: land on a rail or ledge, steer left/right to balance.<br><b>MAN</b>: hold on the ground to manual and link combos.<br>Land straight or you bail. Chain tricks for a multiplier, then roll to bank. Fill the star meter for double points.<br>Ride into the <b style="color:#ff4fb0">pink shop circle</b> or open ☰ to buy gear. Flags start 2 minute runs.<br><small>Keyboard: arrows/WASD, Space = ollie, J = flip, K = grab, M = manual.</small></div>`;}
+function howTo(){return`<div class="how"><b>Left thumb</b>: drag left or right to steer, up to push hard, down to brake.<br><b>OLLIE</b>: hold to crouch, release to jump. Tap it on a rail to hop off.<br><b>In the air</b>: tap <b>FLIP</b> (stick direction picks the trick) or hold <b>GRAB</b>. Stick left or right spins.<br><b>Grind</b>: land on a rail or ledge, steer left/right to balance.<br><b>MAN</b>: hold on the ground to manual and link combos.<br>Dodge traffic: cars, cops, cyclists, scooters, mobility scooters and rival skaters. Hit one and you bail. Jump over them or skim past for Close Call bonuses.<br>Land straight or you bail. Chain tricks for a multiplier, then roll to bank. Fill the star meter for double points.<br>Ride into the <b style="color:#ff4fb0">pink shop circle</b> or open ☰ to buy gear. Flags start 2 minute runs.<br><small>Keyboard: arrows/WASD, Space = ollie, J = flip, K = grab, M = manual.</small></div>`;}
