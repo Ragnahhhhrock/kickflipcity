@@ -75,6 +75,7 @@ function trafficPlace(e){
  if(e.t==='cyclist'||e.t==='scooter'||e.t==='skater')e.m.position.y+=Math.abs(Math.sin(time*6+e.ph))*.04;
 }
 function trafficUpdate(dt){
+ if(mode==='down')return;
  for(const e of TR.list){
   e.u+=e.dir*e.spd*dt;if(e.u>58)e.u-=116;else if(e.u<-58)e.u+=116;
   if(e.cd>0)e.cd-=dt;
@@ -85,7 +86,7 @@ function trafficUpdate(dt){
 }
 function trafficCheck(){
  if(P.inv>0||P.st==='bail')return;
- for(const e of TR.list){
+ for(const e of(mode==='down'?DH.ents:TR.list)){
   if(!e.m.visible)continue;
   const T=e.T,ax=e.axis==='x',hx=ax?T.hx:T.hz,hz=ax?T.hz:T.hx;
   const gap=Math.hypot(Math.max(0,Math.abs(P.x-e.x)-hx),Math.max(0,Math.abs(P.z-e.z)-hz));

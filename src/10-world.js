@@ -1,5 +1,5 @@
 // ================= WORLD =================
-const INK=0x120a24,E=.07;
+const INK=0x120a24,E=.07;let YO=0;
 const shapes=[],rails=[],coins=[],letters=[];
 const mkB=()=>({p:[],n:[],c:[],u:[],i:[]});
 const BW=mkB(),BF=mkB(),BO=mkB(); // windows, flat, outline
@@ -7,7 +7,7 @@ const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3();
 function quad(B,q,hint,col,uv){
  _a.set(q[1][0]-q[0][0],q[1][1]-q[0][1],q[1][2]-q[0][2]);_b.set(q[2][0]-q[0][0],q[2][1]-q[0][1],q[2][2]-q[0][2]);_c.crossVectors(_a,_b).normalize();
  let o=[0,1,2,3];if(hint&&_c.x*hint[0]+_c.y*hint[1]+_c.z*hint[2]<0){o=[0,3,2,1];_c.negate();}
- const b=B.p.length/3;for(const k of o){B.p.push(...q[k]);B.n.push(_c.x,_c.y,_c.z);if(col)B.c.push(col.r,col.g,col.b);B.u.push(...(uv?uv[k]:[0,0]));}
+ const b=B.p.length/3;for(const k of o){B.p.push(q[k][0],q[k][1]+YO,q[k][2]);B.n.push(_c.x,_c.y,_c.z);if(col)B.c.push(col.r,col.g,col.b);B.u.push(...(uv?uv[k]:[0,0]));}
  B.i.push(b,b+1,b+2,b,b+2,b+3);
 }
 function boxMesh(Bs,Bt,x0,y0,z0,x1,y1,z1,col,tile){
@@ -67,8 +67,9 @@ function addQP(x0,z0,x1,z1,dir,h,col='#c9c4dc'){ // along must equal ~h; adds de
 function surfH(s,x,z){
  if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)return 0;
  if(s.t==='b')return s.h;
+ if(s.t==='k')return s.hA+(s.hB-s.hA)*(z-s.z0)/(s.z1-s.z0);
  const u=s.dir===0?x-s.x0:s.dir===2?s.x1-x:s.dir===1?z-s.z0:s.z1-z,t=clamp(u/s.along,0,1);
- return s.t==='r'?s.h*t:s.h*(1-Math.sqrt(1-t*t*.9999));
+ return (s.y0||0)+(s.t==='r'?s.h*t:s.h*(1-Math.sqrt(1-t*t*.9999)));
 }
 function getH(x,z){let h=0;for(const s of shapes){const v=surfH(s,x,z);if(v>h)h=v;}return h;}
 function onQP(x,z){for(const s of shapes)if(s.t==='q'&&x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1){const u=s.dir===0?x-s.x0:s.dir===2?s.x1-x:s.dir===1?z-s.z0:s.z1-z;return{s,t:u/s.along};}return null;}

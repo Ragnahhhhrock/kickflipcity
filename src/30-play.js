@@ -36,7 +36,7 @@ function bankCombo(){
  const m=combo.list.length,tot=combo.base*m;
  if(tot>0){score+=tot;if(score>save.best)save.best=score;const c=Math.max(1,Math.floor(tot/80));addCash(c);sfx('cash');if(comp){comp.maxCombo=Math.max(comp.maxCombo||0,tot);}
   const add=comp?(comp.rule==='grind'?combo.grind*m:tot):0;if(comp){comp.score+=add;checkGoals();}
-  banner(`+${fmt(tot)}  $${c}`,'#7dff9a');if(tot>=500){shake=.2;spark(P.x,P.y+1,P.z,18,6);}chk('combo',{n:m,total:tot,grinds:combo.grinds});}
+  if(mode==='down')dhBank(tot);banner(`+${fmt(tot)}  $${c}`,'#7dff9a');if(tot>=500){shake=.2;spark(P.x,P.y+1,P.z,18,6);}chk('combo',{n:m,total:tot,grinds:combo.grinds});}
  combo=newCombo();showCombo();updHud();
 }
 function bail(msg){
@@ -65,9 +65,9 @@ const inRamp=(x,z)=>shapes.some(s=>s.t!=='b'&&x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1
 function wallBlocked(x,z,y,air){const h=getH(x,z);if(h<=y+(air?.05:.6))return false;if(!air&&inRamp(P.x,P.z)&&inRamp(x,z))return false;return true;}
 function moveXZ(dt,air){
  const r=.35;let nx=P.x+P.vx*dt,nz=P.z+P.vz*dt,hit=0;
- if(wallBlocked(nx+sgn(P.vx)*r,P.z,P.y,air)||Math.abs(nx)>59){hit=Math.max(hit,Math.abs(P.vx));P.vx*=-.3;nx=P.x;}
- if(wallBlocked(nx,nz+sgn(P.vz)*r,P.y,air)||Math.abs(nz)>59){hit=Math.max(hit,Math.abs(P.vz));P.vz*=-.3;nz=P.z;}
- P.x=nx;P.z=nz;return hit;
+ const dhm=mode==='down';if(wallBlocked(nx+sgn(P.vx)*r,P.z,P.y,air)||(!dhm&&Math.abs(nx)>59)){hit=Math.max(hit,Math.abs(P.vx));P.vx*=-.3;nx=P.x;}
+ if(wallBlocked(nx,nz+sgn(P.vz)*r,P.y,air)||(!dhm&&Math.abs(nz)>59)){hit=Math.max(hit,Math.abs(P.vz));P.vz*=-.3;nz=P.z;}
+ if(dhm)nx=clamp(nx,DH.cx-DH.hw+.5,DH.cx+DH.hw-.5);P.x=nx;P.z=nz;return hit;
 }
 function takeoff(vy,ollie){P.st='air';P.vy=vy;P.face=P.h;P.vx=Math.cos(P.h)*P.s;P.vz=Math.sin(P.h)*P.s;P.air={tricks:[],spin:0,auto:0,flip:null,grab:null,grabMax:0,vert:false,y0:P.y,maxy:P.y,ollie,sp:0};}
 function finishGrab(){const g=P.air.grab;if(!g)return;P.air.grabMax=Math.max(P.air.grabMax,g.t);if(g.t>.15){addTrick(g.name,g.base+Math.floor(g.t*250));P.air.tricks.push(g.name);}P.air.grab=null;}
@@ -86,11 +86,11 @@ function land(){
 function tryGrind(){
  for(const g of rails){
   const dx=g.bx-g.ax,dz=g.bz-g.az,L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,rx=P.x-g.ax,rz=P.z-g.az,t=rx*ux+rz*uz,d=Math.abs(rx*uz-rz*ux);
-  if(t<-.2||t>L+.2||d>.55)continue;if(P.y>g.h+.4||P.y<g.h-.7||P.vy>2)continue;
+  if(t<-.2||t>L+.2||d>(mode==='down'?.95:.55))continue;const gh=rh(g,clamp(t,0,L),L);if(P.y>gh+.4||P.y<gh-.7||P.vy>2)continue;
   const a=P.air;if(a.flip){bail('BAIL!');return true;}if(a.grab)finishGrab();awardAir();
   const va=P.vx*ux+P.vz*uz,gd=Math.abs(va)>.5?sgn(va):1,fd=Math.abs(angDiff(P.face,Math.atan2(uz,ux))),slide=(fd>.75&&fd<Math.PI-.75);
-  P.gr={g,t:clamp(t,0,L),dir:gd,s:Math.max(Math.abs(va),5),time:0,bal:(Math.random()-.5)*.3,balV:0,name:g.k==='rail'?(slide?'Boardslide':'50-50 Grind'):(slide?'Noseslide':'5-0 Grind'),ux,uz,L};
-  P.st='grind';P.air=null;P.vy=0;P.x=g.ax+ux*P.gr.t;P.z=g.az+uz*P.gr.t;P.y=g.h;sfx('grind');return true;
+  P.gr={g,t:clamp(t,0,L),dir:gd,s:Math.max(Math.abs(va),mode==='down'?dhMax()*.9:5),time:0,bal:(Math.random()-.5)*.3,balV:0,name:g.k==='rail'?(slide?'Boardslide':'50-50 Grind'):(slide?'Noseslide':'5-0 Grind'),ux,uz,L};
+  P.st='grind';P.air=null;P.vy=0;P.x=g.ax+ux*P.gr.t;P.z=g.az+uz*P.gr.t;P.y=gh;sfx('grind');return true;
  }return false;
 }
 function endGrind(){const gr=P.gr;addTrick(gr.name,100+Math.floor(gr.time*220),true);combo.grinds++;chk('grind',{time:gr.time});checkGoals();P.gr=null;}
@@ -100,8 +100,8 @@ function update(dt){
  if(P.flagLock>0)P.flagLock-=dt;
  if(P.st==='ground'||P.st==='manual'){
   const man=P.st==='manual';
-  const tr=(P.s<3?2.8:2.1-Math.min(1,P.s/18)*.6)*(man?.65:1);P.h+=jx*tr*dt*(P.s>.3?1:.6);
-  const tgt=maxS*(jy<-.3?1.28:jy>.4?.35:.85);
+  const tr=(P.s<3?2.8:2.1-Math.min(1,P.s/18)*.6)*(man?.65:1);P.h+=jx*tr*dt*(P.s>.3?1:.6);if(mode==='down'){if(Math.abs(jx)<.15)P.h-=angDiff(P.h,Math.PI/2)*1.8*dt;P.h=Math.PI/2+clamp(angDiff(P.h,Math.PI/2),-1.15,1.15);}
+  const tgt=mode==='down'?dhMax()*(jy<-.3?1.12:jy>.4?.55:1):maxS*(jy<-.3?1.28:jy>.4?.35:.85);
   if(P.s<tgt)P.s+=(jy<-.3?10:5.5)*dt;else P.s-= (jy>.4?14:3)*dt;if(P.s<0)P.s=0;
   const k0=onQP(P.x,P.z);if(k0){const dh=(getH(P.x+Math.cos(P.h)*.1,P.z+Math.sin(P.h)*.1)-getH(P.x,P.z))/.1;P.s-=clamp(dh,-1.6,1.6)*G*.3*dt;if(P.s<0){P.h+=Math.PI;P.s=-P.s;}}
   if(inp.manHeld&&!man&&P.s>2.5&&P.y-getH(P.x,P.z)<.1){P.st='manual';P.man={time:0,bal:(Math.random()-.5)*.2,balV:0};}
@@ -134,11 +134,11 @@ function update(dt){
   P.vy-=G*dt;P.y+=P.vy*dt;a.maxy=Math.max(a.maxy,P.y);
   if(!(P.vy<0&&tryGrind())){const h=getH(P.x,P.z);if(P.y<=h){P.y=h;land();}}
  }else if(P.st==='grind'){
-  const gr=P.gr,g=gr.g;gr.time+=dt;gr.s=Math.max(4,gr.s-.4*dt);gr.t+=gr.dir*gr.s*dt;
+  const gr=P.gr,g=gr.g;gr.time+=dt;gr.s=mode==='down'?Math.max(gr.s,dhMax()*.85):Math.max(4,gr.s-.4*dt);gr.t+=gr.dir*gr.s*dt;
   const drift=(1.7-b.bal*.11)*(specT>0?.5:1)*(.6+gr.time*.2);
   gr.balV+=((Math.random()-.5)*drift*7+gr.bal*drift*1.5+jx*4.2)*dt;gr.balV*=1-1.2*dt;gr.bal+=gr.balV*dt;
   if(Math.abs(gr.bal)>1){bail('BAIL!');}else{
-   P.x=g.ax+gr.ux*gr.t;P.z=g.az+gr.uz*gr.t;P.y=g.h;P.face=Math.atan2(gr.uz*gr.dir,gr.ux*gr.dir);
+   P.x=g.ax+gr.ux*gr.t;P.z=g.az+gr.uz*gr.t;P.y=rh(g,clamp(gr.t,0,gr.L),gr.L);P.face=Math.atan2(gr.uz*gr.dir,gr.ux*gr.dir);
    if(Math.random()<.7)spark(P.x,P.y+.05,P.z,1,2.5);
    const out=gr.t<-.2||gr.t>gr.L+.2;
    if(out||inp.ollieDown){endGrind();P.st='ground';P.h=Math.atan2(gr.uz*gr.dir,gr.ux*gr.dir);P.s=gr.s;const f=P.face;takeoff(inp.ollieDown?7.5+(b.pop-5)*.3:2,inp.ollieDown);P.face=f;if(inp.ollieDown)sfx('pop');}
@@ -157,6 +157,7 @@ function update(dt){
  // run flags
  if(!comp&&P.flagLock<=0&&P.st==='ground')for(const r of RUNS)if(Math.hypot(r.x-P.x,r.z-P.z)<1.8){P.flagLock=4;P.s=0;runPrompt(r);break;}
  if(comp){comp.t-=dt;if(comp.t<=0)endRun();}
+ if(mode==='down')dhUpdate(dt);
  for(let i=0;i<SP;i++){if(spLife[i]>0){spLife[i]-=dt;spVel[i][1]-=14*dt;spPos[i*3]+=spVel[i][0]*dt;spPos[i*3+1]+=spVel[i][1]*dt;spPos[i*3+2]+=spVel[i][2]*dt;if(spLife[i]<=0)spPos[i*3+1]=-99;}}
  spGeo.attributes.position.needsUpdate=true;
  if(shake>0)shake-=dt;if(bnT>0){bnT-=dt;if(bnT<.4)$('banner').style.opacity=Math.max(0,bnT/.4);}
@@ -200,7 +201,7 @@ function animate(dt){
  // HUD bits
  const bar=$('spFill');bar.style.width=Math.min(100,spec)+'%';$('spBar').className=specT>0?'on':'';
  const bm=p.st==='grind'?p.gr.bal:p.st==='manual'?p.man.bal:null,bb=$('balBox');if(bm===null){bb.style.display='none';}else{bb.style.display='block';$('balKnob').style.left=(50+clamp(bm,-1,1)*46)+'%';$('balName').textContent=p.st==='grind'?p.gr.name:'Manual';}
- const tm_=$('timer');if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);const nm=comp.r.med.find(v=>comp.score<v);if(t<10&&Math.ceil(t)!==comp.lastTick){comp.lastTick=Math.ceil(t);sfx('tick',t<4?1.4:1);}tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts${nm?` · next 🏅 ${fmt(nm)}`:' · 🥇 GOLD!'}</div>`;}else tm_.style.display='none';
+ const tm_=$('timer');if(mode==='down'&&dh){tm_.style.display='block';const t=Math.max(0,dh.t);tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">STAGE ${dh.st} · ${Math.max(0,Math.ceil(dh.L-P.z))}m</div>`;if(t<10&&!dh.done&&Math.ceil(t)!==dh.lt){dh.lt=Math.ceil(t);sfx('tick',t<4?1.4:1);}}else if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);const nm=comp.r.med.find(v=>comp.score<v);if(t<10&&Math.ceil(t)!==comp.lastTick){comp.lastTick=Math.ceil(t);sfx('tick',t<4?1.4:1);}tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts${nm?` · next 🏅 ${fmt(nm)}`:' · 🥇 GOLD!'}</div>`;}else tm_.style.display='none';
  $('score').textContent=state==='title'?'':'SCORE '+fmt(score);
 }
 function resetSkater(x,z,h){P.x=x;P.z=z;P.h=P.face=camA=h;P.y=getH(x,z);P.s=0;P.vx=P.vz=P.vy=0;P.st='ground';cam.position.set(x-Math.cos(h)*7,4,z-Math.sin(h)*7);}
