@@ -28,7 +28,7 @@ const GRABS={n:['Indy',120],l:['Melon',120],r:['Tailgrab',110],u:['Nosegrab',110
 // ================= TRICKS / COMBO / SPECIAL =================
 function addTrick(name,pts,grind){
  const n=combo.cnt[name]||0;combo.cnt[name]=n+1;let v=Math.max(10,Math.round(pts/(1+n*.6)/5)*5);if(specT>0)v*=2;
- combo.list.push({name,pts:v});track('trick_landed',{trick:name,grind:grind?1:0});combo.base+=v;if(grind)combo.grind+=v;
+ combo.list.push({name,pts:v});sfx('trick',Math.min(2.2,1+combo.list.length*.12));track('trick_landed',{trick:name,grind:grind?1:0});combo.base+=v;if(grind)combo.grind+=v;
  if(specT<=0){spec=Math.min(100,spec+v/9);if(spec>=100){specT=10;toast('★ SPECIAL! Double points');sfx('win');}}
  showCombo();
 }
@@ -36,11 +36,11 @@ function bankCombo(){
  const m=combo.list.length,tot=combo.base*m;
  if(tot>0){score+=tot;if(score>save.best)save.best=score;const c=Math.max(1,Math.floor(tot/80));addCash(c);sfx('cash');if(comp){comp.maxCombo=Math.max(comp.maxCombo||0,tot);}
   const add=comp?(comp.rule==='grind'?combo.grind*m:tot):0;if(comp){comp.score+=add;checkGoals();}
-  banner(`+${fmt(tot)}  $${c}`,'#7dff9a');chk('combo',{n:m,total:tot,grinds:combo.grinds});}
+  banner(`+${fmt(tot)}  $${c}`,'#7dff9a');if(tot>=500){shake=.2;spark(P.x,P.y+1,P.z,18,6);}chk('combo',{n:m,total:tot,grinds:combo.grinds});}
  combo=newCombo();showCombo();updHud();
 }
 function bail(msg){
- if(P.st==='bail')return;P.gr=null;P.man=null;P.st='bail';P.bailT=item('helmet',save.eq.helmet).rec+.6;P.s=0;P.vy=3;P.air=null;P.charging=false;
+ if(P.st==='bail')return;P.gr=null;P.man=null;P.st='bail';P.bailT=P.bailMax=item('helmet',save.eq.helmet).rec*.6+.3;P.s=0;P.vy=3;P.air=null;P.charging=false;
  combo=newCombo();showCombo();banner(msg,'#ff4a4a');sfx('bail');shake=.4;spark(P.x,P.y+.6,P.z,14,5);
 }
 let bnT=0;function banner(t,col){const b=$('banner');b.textContent=t;b.style.color=col;b.style.opacity=1;bnT=1.4;}
@@ -52,7 +52,7 @@ function checkGoals(){if(!comp)return;if(combo.grinds>=3)comp.g3=true;for(const 
 function renderGoals(){const e=$('goals');if(!comp){e.innerHTML='';return;}e.innerHTML=goals.map(g=>`<div class="${g.d?'gd':''}">${g.d?'✓ ':'○ '}${g.t}</div>`).join('');}
 function startRun(id){const r=RUNS.find(q=>q.id===id);comp={id,r,rule:r.rule,t:r.time,score:0,g3:false,cityDone:false};track('run_start',{run:id});track('competition_entered',{run:id});goals=mkGoals(r);for(const l of letters)l.m.visible=true,l.got=false;hideOv();toast(`${r.name}: GO!`);sfx('win');renderGoals();}
 function endRun(){
- if(P.st==='ground')bankCombo();const c=comp;comp=null;const r=c.r;let medal=0;r.med.forEach((v,n)=>{if(c.score>=v)medal=n+1;});
+ if(P.st==='grind'){const d=P.gr;endGrind();P.st='ground';P.h=Math.atan2(d.uz*d.dir,d.ux*d.dir);P.s=d.s;}if(P.st==='ground'||P.st==='manual'||combo.list.length)bankCombo();const c=comp;comp=null;const r=c.r;let medal=0;r.med.forEach((v,n)=>{if(c.score>=v)medal=n+1;});
  track('run_end',{run:r.id,score:c.score,best_combo:c.maxCombo||0,medal:medal});const prev=save.medals[r.id]||0,full=[0,150,300,600][medal],pay=medal>prev?full:Math.floor(full/4);
  if(medal>prev)save.medals[r.id]=medal;if(pay)addCash(pay);persist();sfx(medal?'win':'bail');renderGoals();
  showOv(`<div class="panel"><h2>${r.name}: TIME!</h2><div class="cashbig">${fmt(c.score)} pts</div><div style="text-align:center;font-size:60px;margin:10px">${['😵','🥉','🥈','🥇'][medal]}</div><div class="cashbig">${medal?'+$'+pay:'No medal. Try again!'}</div><button class="btn" data-a="resume">KEEP SKATING</button></div>`);
@@ -144,7 +144,7 @@ function update(dt){
    if(out||inp.ollieDown){endGrind();P.st='ground';P.h=Math.atan2(gr.uz*gr.dir,gr.ux*gr.dir);P.s=gr.s;const f=P.face;takeoff(inp.ollieDown?7.5+(b.pop-5)*.3:2,inp.ollieDown);P.face=f;if(inp.ollieDown)sfx('pop');}
   }
  }else if(P.st==='bail'){
-  P.bailT-=dt;P.vy-=G*dt;P.y=Math.max(getH(P.x,P.z),P.y+P.vy*dt);if(P.y<=getH(P.x,P.z))P.vy=0;
+  P.bailT-=dt;if(inp.ollieDown&&P.bailMax-P.bailT>.5)P.bailT=0;P.vy-=G*dt;P.y=Math.max(getH(P.x,P.z),P.y+P.vy*dt);if(P.y<=getH(P.x,P.z))P.vy=0;
   if(P.bailT<=0){P.st='ground';P.s=0;P.groundT=9;P.gvy=0;P.y=getH(P.x,P.z);}
  }
  if(P.st!=='ground'){P.charging=false;P.charge=0;}
@@ -174,7 +174,7 @@ function animate(dt){
   if(a.flip){const t=a.flip.t/a.flip.dur,k=a.flip.kind;boardLift=Math.sin(t*Math.PI)*.25;if(k==='kick'||k==='varial')boardRoll=t*Math.PI*2;if(k==='heel'||k==='hard')boardRoll=-t*Math.PI*2;if(k==='shove'||k==='varial'||k==='hard')boardYaw=t*Math.PI*(k==='hard'?-1:1);}
   if(a.grab){crouch=1;armL=1.9;boardLift=.2;}}
  else if(p.st==='grind'){crouch=.35;lean=p.gr.bal*.5;armL=-.6;armR=.6;}
- else if(p.st==='bail'){const k=1-p.bailT/1.6;sk.root.rotation.z=Math.min(1.5,k*5);sk.root.position.y+=.25;sk.yaw.rotation.y+=k*8;}
+ else if(p.st==='bail'){const k=clamp(1-p.bailT/(p.bailMax||1.3),0,1);sk.root.rotation.z=Math.min(1.5,k*5);sk.root.position.y+=.25;sk.yaw.rotation.y+=k*8;}
  sk.legL.scale.y=sk.legR.scale.y=1-crouch*.28;sk.legL.position.y=sk.legR.position.y=.5-crouch*.11;
  sk.torso.position.y=.82-crouch*.22;sk.torso.rotation.z=lean+(p.st==='ground'?-Math.min(.25,p.s*.02):0);sk.torso.rotation.x=0;
  sk.body.rotation.z=-tilt*.4;
@@ -189,6 +189,7 @@ function animate(dt){
  const ch=getH(cx,cz);if(ch+.8>cy-hgt*.5)cy=ch+hgt*.7+.8;
  cam.position.x+=(cx-cam.position.x)*(1-Math.exp(-9*dt));cam.position.y+=(cy-cam.position.y)*(1-Math.exp(-6*dt));cam.position.z+=(cz-cam.position.z)*(1-Math.exp(-9*dt));
  if(shake>0){cam.position.x+=(Math.random()-.5)*.25;cam.position.y+=(Math.random()-.5)*.25;}
+ {const f=62+Math.min(1,sp/14)*10+(specT>0?4:0);if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*(1-Math.exp(-4*dt));cam.updateProjectionMatrix();}}
  cam.lookAt(p.x+Math.cos(camA)*3,p.y+1.2,p.z+Math.sin(camA)*3);
  for(const c of coins)if(c.on){c.m.rotation.y=time*3;c.m.position.y=getH(c.x,c.z)+.9+Math.sin(time*3+c.x)*.12;}
  for(const l of letters)if(!l.got)l.m.position.y=l.y+Math.sin(time*2.5)*.18;
@@ -197,7 +198,7 @@ function animate(dt){
  // HUD bits
  const bar=$('spFill');bar.style.width=Math.min(100,spec)+'%';$('spBar').className=specT>0?'on':'';
  const bm=p.st==='grind'?p.gr.bal:p.st==='manual'?p.man.bal:null,bb=$('balBox');if(bm===null){bb.style.display='none';}else{bb.style.display='block';$('balKnob').style.left=(50+clamp(bm,-1,1)*46)+'%';$('balName').textContent=p.st==='grind'?p.gr.name:'Manual';}
- const tm_=$('timer');if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts</div>`;}else tm_.style.display='none';
+ const tm_=$('timer');if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);const nm=comp.r.med.find(v=>comp.score<v);if(t<10&&Math.ceil(t)!==comp.lastTick){comp.lastTick=Math.ceil(t);sfx('tick',t<4?1.4:1);}tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts${nm?` · next 🏅 ${fmt(nm)}`:' · 🥇 GOLD!'}</div>`;}else tm_.style.display='none';
  $('score').textContent=state==='title'?'':'SCORE '+fmt(score);
 }
 function resetSkater(x,z,h){P.x=x;P.z=z;P.h=P.face=camA=h;P.y=getH(x,z);P.s=0;P.vx=P.vz=P.vy=0;P.st='ground';cam.position.set(x-Math.cos(h)*7,4,z-Math.sin(h)*7);}

@@ -41,13 +41,13 @@ function addCash(n){save.cash+=n;persist();updHud();}
 
 // ================= AUDIO =================
 let actx=null;
-function sfx(k){
+function sfx(k,m){m=m||1;
  if(!save.sound)return;
  try{
   if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
   const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);
-  const S={pop:['square',260,120,.12,.12],land:['triangle',110,50,.14,.25],grind:['sawtooth',90,80,.08,.05],cash:['square',880,1320,.12,.08],bail:['sawtooth',300,60,.5,.15],ui:['square',660,660,.06,.06],win:['square',520,1040,.4,.1],thud:['triangle',80,40,.12,.25]}[k];
-  if(!S)return;o.type=S[0];o.frequency.setValueAtTime(S[1],t);o.frequency.exponentialRampToValueAtTime(S[2],t+S[3]);
+  const S={pop:['square',260,120,.12,.12],land:['triangle',110,50,.14,.25],grind:['sawtooth',90,80,.08,.05],cash:['square',880,1320,.12,.08],bail:['sawtooth',300,60,.5,.15],ui:['square',660,660,.06,.06],win:['square',520,1040,.4,.1],thud:['triangle',80,40,.12,.25],tick:['square',1000,900,.05,.07],trick:['square',440,660,.09,.07]}[k];
+  if(!S)return;o.type=S[0];o.frequency.setValueAtTime(S[1]*m,t);o.frequency.exponentialRampToValueAtTime(S[2]*m,t+S[3]);
   g.gain.setValueAtTime(S[4],t);g.gain.exponentialRampToValueAtTime(.001,t+S[3]);o.start(t);o.stop(t+S[3]+.02);
  }catch(e){}
 }
