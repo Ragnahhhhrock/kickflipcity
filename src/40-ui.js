@@ -27,13 +27,13 @@ function renderMenu(){
  }else if(mTab==='runs'){
   body=`<h2>Runs</h2><div class="how" style="margin-bottom:10px">Ride into a flag in the city to start a 2 minute run. Goals pay bonus cash.</div>`+RUNS.map(f=>`<div class="row"><div><b style="color:${f.col}">${f.name}</b><br><small>${f.desc}<br>🥉${fmt(f.med[0])} 🥈${fmt(f.med[1])} 🥇${fmt(f.med[2])}</small></div><div class="medal">${['–','🥉','🥈','🥇'][save.medals[f.id]||0]}</div></div>`).join('');
  }else{
-  body=`<h2>Settings</h2><button class="btn alt" data-a="sound">SOUND: ${save.sound?'ON':'OFF'}</button>${howTo()}<button class="btn alt" data-a="reset" style="border-color:#ff4a4a;color:#ff4a4a">RESET SAVE</button>`;
+  body=`<h2>Settings</h2><button class="btn alt" data-a="sound">SOUND: ${save.sound?'ON':'OFF'}</button><a class="btn alt coffee" href="https://buy.stripe.com/28E28jfGF1lH4gUdGYaAw0h" target="_blank" rel="noopener" data-coffee style="display:block;text-align:center;text-decoration:none">☕ BUY ME A COFFEE $5</a>${howTo()}<button class="btn alt" data-a="reset" style="border-color:#ff4a4a;color:#ff4a4a">RESET SAVE</button>`;
  }
  showOv(`<div class="panel"><div class="tabs">${tabs}</div>${body}<button class="btn" data-a="resume">▶ SKATE</button></div>`);
  if(mTab==='shop')drawPreview();
 }
 function drawPreview(){const c=$('prev');if(!c)return;const g=c.getContext('2d'),d=Math.min(2,devicePixelRatio||1);c.width=220*d;c.height=150*d;g.scale(d*1.9,d*1.9);drawSkater(g,58,66,.3,{eq:save.eq});}
-ov.addEventListener('click',e=>{
+ov.addEventListener('click',e=>{if(e.target.closest('[data-coffee]')){track('coffee_click');return;}
  const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;sfx('ui');
  if(a==='resume'||a==='start'){hideOv();updHud();if(a==='start'){dress();track('game_start');}}
  else if(a==='tab'){mTab=t.dataset.t;renderMenu();}
@@ -48,6 +48,6 @@ $('menuBtn').addEventListener('click',()=>{if(state==='play'){sfx('ui');openMenu
 function titleScreen(){
  ov.innerHTML=`<div class="panel"><h1>KICKFLIP<br>CITY</h1><div class="sub">Skate the streets. Win the comps. Buy the gear.</div>
  <canvas id="prev" width="220" height="150" style="width:220px;height:150px"></canvas>
- <button class="btn" data-a="start">SKATE!</button>${howTo()}<div style="text-align:center;margin-top:14px"><a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a> <a class="badge" href="/privacy">Privacy</a></div></div>`;ov.classList.add('show');drawPreview();
+ <button class="btn" data-a="start">SKATE!</button>${howTo()}<div style="text-align:center;margin-top:14px"><a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a> <a class="badge coffee" href="https://buy.stripe.com/28E28jfGF1lH4gUdGYaAw0h" target="_blank" rel="noopener" data-coffee>☕ Buy me a coffee $5</a> <a class="badge" href="/privacy">Privacy</a></div></div>`;ov.classList.add('show');drawPreview();
 }
 function howTo(){return`<div class="how"><b>Left thumb</b>: drag left or right to steer, up to push hard, down to brake.<br><b>OLLIE</b>: hold to crouch, release to jump. Tap it on a rail to hop off.<br><b>In the air</b>: tap <b>FLIP</b> (stick direction picks the trick) or hold <b>GRAB</b>. Stick left or right spins.<br><b>Grind</b>: land on a rail or ledge, steer left/right to balance.<br><b>MAN</b>: hold on the ground to manual and link combos.<br>Land straight or you bail. Chain tricks for a multiplier, then roll to bank. Fill the star meter for double points.<br>Ride into the <b style="color:#ff4fb0">pink shop circle</b> or open ☰ to buy gear. Flags start 2 minute runs.<br><small>Keyboard: arrows/WASD, Space = ollie, J = flip, K = grab, M = manual.</small></div>`;}
