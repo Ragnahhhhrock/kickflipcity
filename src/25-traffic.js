@@ -95,7 +95,7 @@ function trafficCheck(){
   if(gap<.35&&!over){e.cd=3;P.inv=0;trafficHit(e);return;}
   if(e.cd>0)continue;
   if(over&&gap<.6&&P.st==='air'){e.cd=3;addTrick('Hop Over',150);banner('HOP OVER!','#7dff9a');sfx('win');continue;}
-  if(!over&&gap>=.35&&(P.s>4||P.st==='air')){e.cd=3;addTrick('Close Call',70);banner('CLOSE CALL!','#3fe0ff');sfx(T.snd);}
+  if(!over&&gap>=.35&&(P.s>4||P.st==='air')){e.cd=3;addTrick('Close Call',70);if(mode==='down'&&dh&&!dh.done){dh.t+=1;toast('+1s <span class="gr">close call</span>');}banner('CLOSE CALL!','#3fe0ff');sfx(T.snd);}
  }
 }
 function trafficHit(e){

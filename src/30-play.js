@@ -96,13 +96,14 @@ function tryGrind(){
 function endGrind(){const gr=P.gr;addTrick(gr.name,100+Math.floor(gr.time*220),true);combo.grinds++;chk('grind',{time:gr.time});checkGoals();P.gr=null;}
 function endManual(ok){const m=P.man;if(m&&m.time>.4){addTrick('Manual',80+Math.floor(m.time*160));}P.man=null;if(P.st==='manual')P.st='ground';}
 function update(dt){
+ if(mode==='down'&&dh&&dh.cdn>0){time+=dt;dhCount(dt);inp.ollieDown=inp.ollieUp=inp.flipTap=inp.grabDown=false;return;}
  time+=dt;if(P.inv>0)P.inv-=dt;const b=item('board',save.eq.board),maxS=9+(b.spd-5)*.7;const[jx,jy]=readStick();P.prevY=P.y;
  if(P.flagLock>0)P.flagLock-=dt;
  if(P.st==='ground'||P.st==='manual'){
   const man=P.st==='manual';
-  const tr=(P.s<3?2.8:2.1-Math.min(1,P.s/18)*.6)*(man?.65:1);P.h+=jx*tr*dt*(P.s>.3?1:.6);if(mode==='down'){if(Math.abs(jx)<.15)P.h-=angDiff(P.h,Math.PI/2)*1.8*dt;P.h=Math.PI/2+clamp(angDiff(P.h,Math.PI/2),-1.15,1.15);}
+  const tr=(P.s<3?2.8:2.1-Math.min(1,P.s/18)*.6)*(man?.65:1);P.h+=jx*tr*dt*(P.s>.3?1:.6)*(mode==='down'&&dh&&dh.ice?.8:1);if(mode==='down'){if(Math.abs(jx)<.15)P.h-=angDiff(P.h,Math.PI/2)*(dh&&dh.ice?.45:1.8)*dt;P.h=Math.PI/2+clamp(angDiff(P.h,Math.PI/2),-1.15,1.15);}
   const tgt=mode==='down'?dhMax()*(jy<-.3?1.12:jy>.4?.55:1):maxS*(jy<-.3?1.28:jy>.4?.35:.85);
-  if(P.s<tgt)P.s+=(jy<-.3?10:5.5)*dt;else P.s-= (jy>.4?14:3)*dt;if(P.s<0)P.s=0;
+  if(P.s<tgt)P.s+=(jy<-.3?10:5.5)*dt;else P.s-= (jy>.4?(mode==='down'&&dh&&dh.ice?6:14):3)*dt;if(P.s<0)P.s=0;
   const k0=onQP(P.x,P.z);if(k0){const dh=(getH(P.x+Math.cos(P.h)*.1,P.z+Math.sin(P.h)*.1)-getH(P.x,P.z))/.1;P.s-=clamp(dh,-1.6,1.6)*G*.3*dt;if(P.s<0){P.h+=Math.PI;P.s=-P.s;}}
   if(inp.manHeld&&!man&&P.s>2.5&&P.y-getH(P.x,P.z)<.1){P.st='manual';P.man={time:0,bal:(Math.random()-.5)*.2,balV:0};}
   if(man&&(!inp.manHeld||P.s<1.2)){endManual();}
@@ -201,7 +202,7 @@ function animate(dt){
  // HUD bits
  const bar=$('spFill');bar.style.width=Math.min(100,spec)+'%';$('spBar').className=specT>0?'on':'';
  const bm=p.st==='grind'?p.gr.bal:p.st==='manual'?p.man.bal:null,bb=$('balBox');if(bm===null){bb.style.display='none';}else{bb.style.display='block';$('balKnob').style.left=(50+clamp(bm,-1,1)*46)+'%';$('balName').textContent=p.st==='grind'?p.gr.name:'Manual';}
- const tm_=$('timer');if(mode==='down'&&dh){tm_.style.display='block';const t=Math.max(0,dh.t);tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">STAGE ${dh.st} · ${Math.max(0,Math.ceil(dh.L-P.z))}m</div>`;if(t<10&&!dh.done&&Math.ceil(t)!==dh.lt){dh.lt=Math.ceil(t);sfx('tick',t<4?1.4:1);}}else if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);const nm=comp.r.med.find(v=>comp.score<v);if(t<10&&Math.ceil(t)!==comp.lastTick){comp.lastTick=Math.ceil(t);sfx('tick',t<4?1.4:1);}tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts${nm?` · next 🏅 ${fmt(nm)}`:' · 🥇 GOLD!'}</div>`;}else tm_.style.display='none';
+ const tm_=$('timer');if(mode==='down'&&dh){tm_.style.display='block';const t=Math.max(0,dh.t);tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">STAGE ${dh.st} · ${Math.max(0,Math.ceil(dh.L-P.z))}m · ${Math.round(P.s*3.6)}km/h</div>`;if(t<10&&!dh.done&&Math.ceil(t)!==dh.lt){dh.lt=Math.ceil(t);sfx('tick',t<4?1.4:1);}}else if(comp){tm_.style.display='block';const t=Math.max(0,comp.t);const nm=comp.r.med.find(v=>comp.score<v);if(t<10&&Math.ceil(t)!==comp.lastTick){comp.lastTick=Math.ceil(t);sfx('tick',t<4?1.4:1);}tm_.innerHTML=`<div class="tn" style="color:${t<10?'#ff4a4a':'#fff'}">${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</div><div class="ts">${fmt(comp.score)} pts${nm?` · next 🏅 ${fmt(nm)}`:' · 🥇 GOLD!'}</div>`;}else tm_.style.display='none';
  $('score').textContent=state==='title'?'':'SCORE '+fmt(score);
 }
 function resetSkater(x,z,h){P.x=x;P.z=z;P.h=P.face=camA=h;P.y=getH(x,z);P.s=0;P.vx=P.vz=P.vy=0;P.st='ground';cam.position.set(x-Math.cos(h)*7,4,z-Math.sin(h)*7);}

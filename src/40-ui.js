@@ -44,7 +44,7 @@ ov.addEventListener('click',e=>{if(e.target.closest('[data-coffee]')){track('cof
  else if(a==='reset'){if(t.dataset.sure){save=defSave();persist();score=0;updHud();dress();renderMenu();}else{t.dataset.sure=1;t.textContent='TAP AGAIN TO CONFIRM';}}
  else if(a==='startComp')startRun(t.dataset.f);
  else if(a==='downhill'){hideOv();dress();P.inv=2.5;startDH(1);}
- else if(a==='dhNext'){hideOv();startDH(dh.st+1,Math.min(10,Math.floor(dh.t*.5)));}
+ else if(a==='dhNext'){hideOv();startDH(dh.st+1,Math.min(6,Math.floor(dh.t*.3)));}
  else if(a==='dhRetry'){hideOv();startDH(dh.st);}
  else if(a==='dhQuit'){hideOv();dhQuit();}
 });
