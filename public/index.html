@@ -11,20 +11,20 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="canonical" href="https://www.kickflipcity.com/">
-<meta name="description" content="Kickflip City is a free mobile-first 3D skateboarding game. Land tricks, grind rails, win competitions and spend your cash on boards, clothes and helmets.">
+<meta name="description" content="Kickflip City is a free mobile-first isometric skateboarding game. Skate an endless road, hit ramps, grind rails and dodge obstacles.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kickflip City">
-<meta property="og:title" content="Kickflip City: free 3D skateboarding game">
-<meta property="og:description" content="Skate the streets. Win the comps. Buy the gear. Plays in your phone browser.">
+<meta property="og:title" content="Kickflip City: free endless isometric skating game">
+<meta property="og:description" content="Endless road. Big air. Sick grinds. Plays in your phone browser.">
 <meta property="og:url" content="https://www.kickflipcity.com/">
 <meta property="og:image" content="https://www.kickflipcity.com/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kickflip City logo on a neon purple isometric grid">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kickflip City: free 3D skateboarding game">
-<meta name="twitter:description" content="Skate the streets. Win the comps. Buy the gear. Plays in your phone browser.">
+<meta name="twitter:title" content="Kickflip City: free endless isometric skating game">
+<meta name="twitter:description" content="Endless road. Big air. Sick grinds. Plays in your phone browser.">
 <meta name="twitter:image" content="https://www.kickflipcity.com/og-image.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"A mobile-first 3D skateboarding game with tricks, grinds, competitions and a gear shop.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"A mobile-first endless isometric skateboarding game with jumps, rail grinds and obstacles.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap">
@@ -35,102 +35,47 @@
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#120a24;--mid:#1b1033;--panel:#2a1a4d;--pink:#ff4fb0;--cyan:#3fe0ff;--gold:#ffd23f;--green:#7dff9a;--disp:"Chakra Petch",system-ui,sans-serif;--sh:4px 4px 0 var(--ink)}
-.disp,h1,h2,.btn,.tab,.cat,.pill,.b,.toast,#menuBtn{font-family:var(--disp)}
+:root{--ink:#120a24;--panel:#2a1a4d;--pink:#ff4fb0;--cyan:#3fe0ff;--gold:#ffd23f;--green:#7dff9a;--disp:"Chakra Petch",system-ui,sans-serif;--sh:4px 4px 0 var(--ink)}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#game{display:block;position:fixed;left:0;top:0;width:100%;height:100%}
-#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
-.pill{background:var(--panel);border:3px solid var(--ink);outline:2px solid var(--pink);border-radius:14px;padding:3px 12px;font-weight:700;font-style:italic;letter-spacing:.5px;box-shadow:var(--sh)}
-#cash{color:#7dff9a;font-size:20px}
-#score{font:700 italic 13px var(--disp);color:#fff;margin-top:6px;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
-#menuBtn{pointer-events:auto;font-size:20px;color:#fff;background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:48px;height:48px;font-weight:700;box-shadow:var(--sh)}
-#menuBtn:active{transform:translate(4px,4px);box-shadow:none}
-#ctl{position:fixed;inset:0;z-index:4;pointer-events:none}
-#stickZone{position:absolute;left:0;bottom:0;width:55%;height:70%;pointer-events:auto}
-#stickBase{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 3px rgba(63,224,255,.7);background:rgba(63,224,255,.16);left:calc(env(safe-area-inset-left) + 24px);bottom:calc(env(safe-area-inset-bottom) + 44px);pointer-events:none;opacity:.6}
-#stickKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:var(--cyan);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.b{position:absolute;pointer-events:auto;border-radius:50%;font-weight:700;font-style:italic;color:#fff;font-family:var(--disp);letter-spacing:.5px;border:3px solid var(--ink);box-shadow:var(--sh);touch-action:none}
-.b.on{transform:translate(4px,4px);box-shadow:none}
-#bOllie{width:96px;height:96px;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 40px);background:var(--pink);color:var(--ink);font-size:18px}
-#bFlip{width:68px;height:68px;right:calc(env(safe-area-inset-right) + 126px);bottom:calc(env(safe-area-inset-bottom) + 50px);background:var(--gold);color:var(--ink);font-size:15px}
-#bGrab{width:68px;height:68px;right:calc(env(safe-area-inset-right) + 32px);bottom:calc(env(safe-area-inset-bottom) + 148px);background:var(--green);color:var(--ink);font-size:15px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center}
-.toast{background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--sh);padding:6px 12px;font-weight:700;font-size:14px;text-align:center;animation:tin .2s steps(3)}
-@keyframes tin{from{transform:scale(.6);opacity:0}}
-#ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(27,16,51,.96);overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
+#game{display:block;position:fixed;inset:0;width:100%;height:100%}
+#hudwrap{position:fixed;inset:0;pointer-events:none;z-index:5}
+#hud{padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start}
+#sc{font:700 italic 34px var(--disp);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+#mul{font:700 italic 16px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink);min-height:20px}
+#hearts{font-size:24px;color:#ff4a6a;text-shadow:2px 2px 0 var(--ink);letter-spacing:2px;text-align:center;margin-top:4px}
+#pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:48px;height:48px;box-shadow:var(--sh)}
+#ctl{position:fixed;inset:0;z-index:4;touch-action:none}
+.cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 22px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
+.cb.on{transform:translate(4px,4px);box-shadow:none}
+#bL,#bR{width:84px;height:84px;bottom:calc(env(safe-area-inset-bottom) + 26px);background:var(--cyan);font-size:32px}
+#bL{left:calc(env(safe-area-inset-left) + 14px)}#bR{left:calc(env(safe-area-inset-left) + 112px)}
+#bJ{width:116px;height:116px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 26px);background:var(--pink);font-size:22px;pointer-events:none}
+#ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(27,16,51,.93);overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #ov.show{display:block}
-.panel{max-width:520px;margin:0 auto}
-h1{font-size:48px;margin:30px 0 4px;font-style:italic;font-weight:700;text-align:center;line-height:1;color:var(--pink);text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-h2{font-style:italic;font-weight:700;margin:6px 0 10px;color:var(--cyan)}
-.sub{text-align:center;color:#cfc6ff;margin-bottom:20px}
-.btn{display:block;width:100%;padding:14px;margin:10px 0;border-radius:14px;border:3px solid var(--ink);box-shadow:var(--sh);background:var(--pink);color:var(--ink);font-size:20px;font-weight:700;font-style:italic;min-height:52px}
-.btn:active,.ib:active,.tab:active,.cat:active{transform:translate(4px,4px);box-shadow:none}
-.btn.alt{background:var(--panel);border-color:var(--ink);box-shadow:var(--sh),0 0 0 2px var(--cyan);color:#fff}
-.how{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5;color:#e6e0ff}
-.how b{color:#ffd23f}
-.tabs{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
-.tab{flex:1;min-height:44px;padding:9px 4px;border-radius:12px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--panel);color:#fff;font-weight:700;font-size:13px}
-.tab.on{background:var(--cyan);color:var(--ink)}
-.cats{display:flex;gap:6px;margin-bottom:10px}
-.cat{flex:1;min-height:40px;padding:7px 2px;border-radius:10px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--panel);color:#fff;font-weight:700;font-size:12px}
-.cat.on{background:var(--gold);color:var(--ink)}
-.items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.item{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:5px}
-.item.eq{box-shadow:var(--sh),0 0 0 2px var(--green)}
-.sw{height:34px;border-radius:8px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
-.iname{font-weight:900;font-size:14px}
-.stat{font-size:11px;color:#cfc6ff}
-.bar{display:inline-block;height:6px;background:#3fe0ff;border-radius:3px;vertical-align:middle}
-.ib{min-height:40px;padding:7px;border-radius:10px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:700;font-family:var(--disp);font-size:13px;background:var(--pink);color:var(--ink)}
-.ib.own{background:var(--cyan);color:var(--ink)}
-.ib.dis{background:#4a3f66;color:#cfc6ff;box-shadow:none}
-.ib.is{background:var(--green);color:var(--ink)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:14px}
-.row.done{opacity:.55}
-.row .r{color:var(--green);font-weight:700;font-family:var(--disp);white-space:nowrap}
-.medal{font-size:20px}
-#prev{display:block;margin:0 auto 12px;background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px}
-.badge.coffee{background:var(--pink);color:var(--ink)}
+.panel{max-width:480px;margin:0 auto}
+h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:var(--pink);text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+.sub{text-align:center;color:#cfc6ff;margin-bottom:18px}
+.big{font:700 italic 56px var(--disp);text-align:center;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.best{text-align:center;font:700 italic 18px var(--disp);color:var(--gold);margin-top:14px}
+.btn{display:block;width:100%;padding:14px;margin:12px 0;border-radius:14px;border:3px solid var(--ink);box-shadow:var(--sh);background:var(--pink);color:var(--ink);font:700 italic 24px var(--disp);min-height:60px}
+.btn.alt{background:var(--panel);color:#fff;box-shadow:var(--sh),0 0 0 2px var(--cyan)}
+.btn:active{transform:translate(4px,4px);box-shadow:none}
+.how{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6;color:#e6e0ff}
+.how b{color:var(--gold)}
+.links{text-align:center;margin-top:16px}
 .badge{display:inline-block;min-height:44px;line-height:38px;margin:4px;padding:0 14px;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);background:var(--gold);color:var(--ink);font:700 italic 13px var(--disp);text-decoration:none}
-
-#banner{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:6;pointer-events:none;font:700 italic 30px var(--disp);color:#7dff9a;opacity:0;text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-#comboTxt{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 92px);text-align:center;z-index:5;pointer-events:none;display:none;font:700 italic 16px var(--disp);color:#fff;text-shadow:2px 2px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
-#comboTxt .cn{font-size:26px;color:var(--gold)}
-#timer{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:5;pointer-events:none;text-align:center;display:none;font-family:var(--disp)}
-#timer .tn{font:700 italic 30px var(--disp);text-shadow:3px 3px 0 var(--ink)}#timer .ts{font:700 italic 14px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
-#goals{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 86px);z-index:5;pointer-events:none;font:700 12px var(--disp);text-shadow:2px 2px 0 var(--ink)}#goals .gd{color:var(--green)}
-#spBar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 6px);height:16px;z-index:4;pointer-events:none;background:var(--panel);border:3px solid var(--ink);border-radius:10px;overflow:hidden}
-#spFill{height:100%;width:0;background:var(--cyan)}#spBar.on #spFill{background:var(--gold)}
-#spBar span{position:absolute;inset:0;text-align:center;font:700 italic 10px/12px var(--disp);color:var(--ink)}
-#balBox{position:fixed;left:50%;bottom:34%;transform:translateX(-50%);width:160px;z-index:5;pointer-events:none;display:none;text-align:center;font:700 italic 12px var(--disp);text-shadow:2px 2px 0 var(--ink)}
-#balTrack{position:relative;height:14px;margin-top:3px;border:3px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,#ff4a4a 0 12%,var(--panel) 12% 88%,#ff4a4a 88%)}
-#balKnob{position:absolute;top:-6px;width:8px;height:22px;margin-left:-4px;background:var(--green);border:2px solid var(--ink);border-radius:3px}
-.toast .gr,.gr{color:#1b6b34}
-#bMan{width:64px;height:64px;right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 252px);background:var(--cyan);color:var(--ink);font-size:13px}
-.cashbig{text-align:center;font-size:24px;font-weight:700;font-family:var(--disp);color:var(--green);font-style:italic;text-shadow:2px 2px 0 var(--ink)}
+.badge.coffee{background:var(--pink)}
 </style>
 <script defer src="https://sea.marcusholmes.me/s.js" data-t="hmeev4t4"></script>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="banner"></div>
-<div id="comboTxt"></div>
-<div id="timer"></div><div id="goals"></div>
-<div id="spBar"><div id="spFill"></div><span>SPECIAL</span></div>
-<div id="balBox"><div id="balName"></div><div id="balTrack"><div id="balKnob"></div></div></div>
-<div id="hud">
-  <div><div class="pill" id="cash">$0</div><div id="score"></div></div>
-  <button id="menuBtn" aria-label="Menu">☰</button>
-</div>
+<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="mul"></div></div><div id="hearts"></div><button id="pauseBtn" aria-label="Pause">❚❚</button></div></div>
 <div id="ctl">
-  <div id="stickZone"></div>
-  <div id="stickBase"><div id="stickKnob"></div></div>
-  <button class="b" id="bGrab">GRAB</button>
-  <button class="b" id="bFlip">FLIP</button>
-  <button class="b" id="bMan">MAN</button>
-  <button class="b" id="bOllie">OLLIE</button>
+  <button class="cb" id="bL" data-d="-1" aria-label="Lane left">◀</button>
+  <button class="cb" id="bR" data-d="1" aria-label="Lane right">▶</button>
+  <div class="cb" id="bJ">JUMP</div>
 </div>
-<div id="toast"></div>
 <div id="ov"></div>
 <script src="/game.js" defer></script>
 </body>

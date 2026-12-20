@@ -1,11 +1,11 @@
 {
   "name": "Kickflip City",
   "short_name": "Kickflip City",
-  "description": "A mobile-first 3D skateboarding game. Land tricks, grind rails, win comps and upgrade your gear.",
+  "description": "An endless isometric skating game. Jump ramps, grind rails and dodge obstacles.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#1b1033",
   "theme_color": "#1b1033",
   "icons": [
