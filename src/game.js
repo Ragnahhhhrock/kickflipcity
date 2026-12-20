@@ -408,7 +408,7 @@ function fallRecover(){
 }
 function gameOver(){
  state='over';runs++;localStorage.setItem('kfc-runs',runs);
- if(score>best){best=Math.round(score);newBest=true;localStorage.setItem('kfc-best',best)}
+ if(Math.round(score)>best){best=Math.round(score);newBest=true;localStorage.setItem('kfc-best',best)}
  showOver();
 }
 // ---------- rendering ----------
