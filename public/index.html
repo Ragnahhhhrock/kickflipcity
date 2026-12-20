@@ -43,6 +43,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;fon
 #sc{font:700 italic 34px var(--disp);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
 #mul{font:700 italic 16px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink);min-height:20px}
 #hearts{font-size:24px;color:#ff4a6a;text-shadow:2px 2px 0 var(--ink);letter-spacing:2px;text-align:center;margin-top:4px}
+#muteBtn{pointer-events:auto;font-size:18px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:48px;height:40px;box-shadow:var(--sh)}
+#pw{display:flex;gap:6px;justify-content:center;margin-top:-2px}
+#pw span{font:700 italic 14px var(--disp);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:2px 10px;box-shadow:3px 3px 0 var(--ink)}
 #pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:48px;height:48px;box-shadow:var(--sh)}
 #ctl{position:fixed;inset:0;z-index:4;touch-action:none}
 .cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 22px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
@@ -70,7 +73,7 @@ h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="mul"></div></div><div id="hearts"></div><button id="pauseBtn" aria-label="Pause">❚❚</button></div></div>
+<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="mul"></div></div><div id="hearts"></div><div style="display:flex;flex-direction:column;gap:6px"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="muteBtn" aria-label="Sound">🔊</button></div></div><div id="pw"></div></div>
 <div id="ctl">
   <button class="cb" id="bL" data-d="-1" aria-label="Lane left">◀</button>
   <button class="cb" id="bR" data-d="1" aria-label="Lane right">▶</button>
