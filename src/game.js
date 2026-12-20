@@ -75,7 +75,7 @@ let sk,objs=[],terr=[],genY=0,parts=[],pops=[],slow=0,inv=0,hint='',deadT=0,newB
 const G=24;
 function lane(i){return i*LW}
 function reset(){
- sk={x:0,y:0,z:0,vz:0,gvz:0,v:5,vx:0,air:false,grind:null,tricks:0,spin:0,spinT:0,buf:0,sq:0,lean:0,gscore:0,trickNames:[],at:0,onRamp:0,pt:.5,pa:0,kick:1,sm:1,yaw:0,boost:0,magnet:0,shield:false,wr:0,wscore:0,stage:0,spd:7};
+ sk={x:0,y:0,z:0,vz:0,gvz:0,v:5,vx:0,air:false,grind:null,tricks:0,spin:0,spinT:0,buf:0,sq:0,lean:0,gscore:0,trickNames:[],at:0,onRamp:0,pt:.5,pa:0,kick:1,sm:1,yaw:0,psi:0,st:0,boost:0,magnet:0,shield:false,wr:0,wscore:0,stage:0,spd:7};
  objs=[];terr=[];ents=[];entT=8;decY=-12;genY=9;parts=[];pops=[];score=0;hearts=3;combo=0;t=0;dist=0;slow=0;inv=0;deadT=0;newBest=false;coins=0;
  roadReset();roadExtend(140);camX=0;camY=0;camTh=0;shake=0;camUpdate();while(genY<camY+34)spawn();updHud();
 }
@@ -196,7 +196,8 @@ function spark(x,y,z,n,col){for(let i=0;i<n;i++)parts.push({x,y,z,vx:rnd(-1.5,1.
 let kL=0,kR=0,dragDir=0,tiltRaw=0,tiltBase=null,tiltOn=localStorage.getItem('kfc-tilt')==='1',tiltBound=false;const btnDir={};
 function tiltRead(e){const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;const v=ang===90?-(e.beta||0):(ang===270||ang===-90)?(e.beta||0):(e.gamma||0);if(tiltBase===null)tiltBase=v;tiltRaw=v}
 async function enableTilt(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){tiltOn=false;localStorage.setItem('kfc-tilt','0');return false}}if(!tiltBound){addEventListener('deviceorientation',tiltRead);tiltBound=true}tiltBase=null;return true}catch(e){return false}}
-function steerDir(){let v=kL*-1+kR+dragDir;for(const k in btnDir)v+=btnDir[k];if(tiltOn&&tiltBase!==null){const d=(tiltRaw-tiltBase)/20;v+=Math.abs(d)<.07?0:clamp(d,-1,1)}return clamp(v,-1,1)}
+let steerOv=null;
+function steerDir(){if(steerOv!==null)return steerOv;let v=kL*-1+kR+dragDir;for(const k in btnDir)v+=btnDir[k];if(tiltOn&&tiltBase!==null){const d=(tiltRaw-tiltBase)/20;v+=Math.abs(d)<.07?0:clamp(d,-1,1)}return clamp(v,-1,1)}
 function doJump(){
  if(state!=='play')return;
  if(sk.grind){sk.grind.rider=0;sk.vz=7+0;endGrind(true);return}
@@ -319,16 +320,21 @@ function update(dt){
  if(state==='title')sk.v=4.8;else if(state==='dying')sk.v*=Math.exp(-dt*3.5);else sk.v=clamp(sk.v+acc*dt,2.8,16);
  let sp=sk.v*(sk.boost>0?1.32:1);
  sk.buf=Math.max(0,sk.buf-dt);if(sk.sq>0)sk.sq-=dt;if(sk.spinT>0){sk.spinT-=dt;sk.spin=1-sk.spinT/.5}
- if(sk.grind){sk.vx=0;sk.x=sk.grind.x}else{
-  const stIn=play?steerDir():(state==='title'?clamp(-sk.x*.9,-1,1):0);
-  sk.vx+=(stIn*5.4-sk.vx)*Math.min(1,dt*(sk.air?3:8));
-  sk.vx-=kapAt(sk.y)*sk.v*sk.v*1.2*dt*(sk.air?.4:1);
-  sk.x+=sk.vx*dt;
-  if(sk.x>3.55){sk.x=3.55;if(sk.vx>0)sk.vx=0;sk.v*=1-.5*dt}else if(sk.x<-3.55){sk.x=-3.55;if(sk.vx<0)sk.vx=0;sk.v*=1-.5*dt}
+ if(sk.grind){sk.vx=0;sk.psi=0;sk.x=sk.grind.x}else{
+  const kap=kapAt(sk.y);
+  const stIn=play?steerDir():(state==='title'?clamp((-.5*sk.x-sk.psi)*1.2+kap*sp/2.6,-1,1):0);
+  sk.st+=(stIn-sk.st)*Math.min(1,dt*9);
+  sk.psi+=(sk.st*2.6*(sk.air?.55:1)-kap*sp*Math.cos(sk.psi)-(sk.air?0:1.5*sk.psi))*dt;
+  sk.psi=clamp(sk.psi,-1.35,1.35);
+  sk.vx=sp*Math.sin(sk.psi);sk.x+=sk.vx*dt;
+  if(Math.abs(sk.x)>3.4){
+   if(play){const dir=Math.sign(sk.x);hurt('wall');sk.x=dir*2.3;sk.psi=0;sk.vx=0}
+   else{sk.x=clamp(sk.x,-3.4,3.4);sk.psi=0}
+  }
  }
  sk.lean+=(sk.vx*.28-sk.lean)*Math.min(1,dt*10);
- sk.yaw+=(-Math.atan2(sk.vx,Math.max(sk.v,3.5))*1.5-sk.yaw)*Math.min(1,dt*12);
- const py=sk.y;sk.y+=sp*dt;
+ sk.yaw+=(-clamp(sk.psi,-1,1)*1.1-sk.yaw)*Math.min(1,dt*12);
+ const py=sk.y;sk.y+=sp*dt*Math.cos(sk.psi);
  if(play){dist+=sp*dt;score+=sp*dt*2}
  const gh=groundH(sk.x,sk.y);
  if(sk.grind){
@@ -392,7 +398,7 @@ function update(dt){
  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.1);
  if(state==='dying'){deadT+=dt;if(deadT>1)gameOver()}
  // hints
- if(play&&runs<3){hint=t<.4?'':t<3.6?'Steer with ◀ ▶, drag the left side, or tilt':t<7?'Tap the right side to JUMP':t<11?'Land on rails to GRIND. Tap again in the air for TRICKS':t<15?'Lean into the curves. Ride dips and hills for BIG AIR':'';}else hint='';
+ if(play&&runs<3){hint=t<.4?'':t<3.6?'Steer into the turns or you will hit the wall!':t<7?'Tap the right side to JUMP':t<11?'Land on rails to GRIND. Tap again in the air for TRICKS':t<15?'Lean into the curves. Ride dips and hills for BIG AIR':'';}else hint='';
  if(play)updHud();
 }
 function fallRecover(){
@@ -619,10 +625,14 @@ function drawGround(o){
   for(let y=o.y+.4;y<o.y+o.len;y+=1.6){const a=P(x,y,th(x,y,false)),b=P(x,y,h);g.strokeStyle='#8a7fb0';g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
   {const ys=[];for(let y=o.y;y<o.y+o.len;y+=1.2)ys.push(y);ys.push(o.y+o.len);poly(ys.map(y=>P(x-.06,y,h)).concat(ys.map(y=>P(x+.06,y,h)).reverse()),o.hi?'#aaf4ff':'#e8e2ff',INK)}
  }else if(o.t==='ramp'){const x0=o.x-o.w,x1=o.x+o.w,y0=o.y,y1=o.y+o.len,h=o.h;
-  poly([P(x1,y0,0),P(x1,y1,0),P(x1,y1,h)],rgb([90,60,170],.62),INK);
-  poly([P(x0,y0,0),P(x1,y0,0),P(x1,y1,h),P(x0,y1,h)],rgb([255,210,63],1),INK);
-  poly([P(x0,y1,0),P(x1,y1,0),P(x1,y1,h),P(x0,y1,h)],rgb([200,150,30],.75),INK);
-  for(let i=1;i<4;i++){const yy=y0+o.len*i/4,zz=h*i/4;const a=P(x0,yy,zz),b=P(x1,yy,zz);g.strokeStyle='rgba(18,10,36,.45)';g.lineWidth=2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  const area=p=>(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]);
+  const ref=area([P(x0,y0,0),P(x1,y0,0),P(x1,y1,0)]);
+  const face=(pts,fill)=>{if(area(pts)*ref>0)poly(pts,fill,INK)};
+  face([P(x1,y0,0),P(x1,y1,0),P(x1,y1,h)],rgb([90,60,170],.62));
+  face([P(x0,y0,0),P(x0,y1,h),P(x0,y1,0)],rgb([90,60,170],.62));
+  face([P(x1,y1,0),P(x0,y1,0),P(x0,y1,h),P(x1,y1,h)],rgb([200,150,30],.75));
+  face([P(x0,y0,0),P(x1,y0,0),P(x1,y1,h),P(x0,y1,h)],rgb([255,210,63],1));
+ for(let i=1;i<4;i++){const yy=y0+o.len*i/4,zz=h*i/4;const a=P(x0,yy,zz),b=P(x1,yy,zz);g.strokeStyle='rgba(18,10,36,.45)';g.lineWidth=2;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
  }
 }
 function drawSkater(){
@@ -704,7 +714,7 @@ const links=`<div class="links"><a class="badge" href="https://30products30days.
 function showTitle(){
  ov.innerHTML=`<div class="panel"><h1>KICKFLIP<br>CITY</h1><div class="sub">Endless road. Big air. Sick grinds.</div>
  <button class="btn" id="go">SKATE!</button><button class="btn alt" id="tiltBtn" style="min-height:48px;font-size:16px"></button>
- <div class="how"><b>Downhill run:</b> steer with <b>◀ ▶</b>, drag on the left, or tilt your phone. Lean into the curves<br><b>Right side</b> tap to jump. Tap again in the air for a trick<br><b>Rails:</b> land on one to grind, jump to leave<br><b>Pickups:</b> ⚡ boost, 🧲 magnet, 🛡 shield. Ride up bowl walls for WALL RIDE points and jump onto the high rail<br><b>Ramps</b> launch you over gaps (follow the neon chevrons). Ride bowls, rollers and dips for speed and BIG AIR. Slopes make you faster. You have 3 hearts</div>
+ <div class="how"><b>Downhill run:</b> steer with <b>◀ ▶</b>, drag on the left, or tilt your phone. You must turn into every bend or you will hit the wall<br><b>Right side</b> tap to jump. Tap again in the air for a trick<br><b>Rails:</b> land on one to grind, jump to leave<br><b>Pickups:</b> ⚡ boost, 🧲 magnet, 🛡 shield. Ride up bowl walls for WALL RIDE points and jump onto the high rail<br><b>Ramps</b> launch you over gaps (follow the neon chevrons). Ride bowls, rollers and dips for speed and BIG AIR. Slopes make you faster. You have 3 hearts</div>
  ${best?`<div class="best">BEST ${fmt(best)}</div>`:''}${links}</div>`;
  const tb=$('tiltBtn');const tl=()=>{tb.textContent='STEERING: '+(tiltOn?'TILT 📱':'TOUCH 👆')};tl();tb.onclick=async()=>{tiltOn=!tiltOn;localStorage.setItem('kfc-tilt',tiltOn?'1':'0');if(tiltOn&&!(await enableTilt()))tiltOn=false;tl()};
  ov.classList.add('show');$('go').onclick=start;$('hudwrap').style.display='none';$('ctl').style.display='none';
@@ -733,4 +743,4 @@ function frame(now){
 }
 if(/[?&]thanks=1/.test(location.search)){history.replaceState(null,'','/');track('coffee_thanks')}
 reset();state='title';showTitle();requestAnimationFrame(frame);
-window.__kc={spawnEnt,ents:()=>ents,dbg:d=>{dist=d},terr:()=>terr,get state(){return state},sk:()=>sk,objs:()=>objs,start,doJump,get score(){return score},get hearts(){return hearts},update};
+window.__kc={kap:kapAt,steer:v=>{steerOv=v},spawnEnt,ents:()=>ents,dbg:d=>{dist=d},terr:()=>terr,get state(){return state},sk:()=>sk,objs:()=>objs,start,doJump,get score(){return score},get hearts(){return hearts},update};
