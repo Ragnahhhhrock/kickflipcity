@@ -11,8 +11,11 @@ function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
  U=Math.max(30,Math.min(W*.115,H*.058));AX=W*(W>H?.4:.32);AY=H*(W>H?.74:.68);}
 addEventListener('resize',resize);resize();
 let camX=0,camY=0,shake=0;
-function sx(x,y,z){return AX+((x-camX)*RX+(y-camY)*FX)*U}
-function sy(x,y,z){return AY+((x-camX)*RY+(y-camY)*FY)*U-z*U*ZS+(shake?(Math.random()-.5)*shake*14:0)}
+const DESC=.1;
+function cen(y){const r=y<40?0:y>300?1:(y-40)/260;return r*(7*Math.sin(y/34)+3*Math.sin(y/13+1.3))}
+function cc(y){return cen(y+1)-2*cen(y)+cen(y-1)}
+function sx(x,y,z){return AX+((x+cen(y)-camX)*RX+(y-camY)*FX)*U}
+function sy(x,y,z){return AY+((x+cen(y)-camX)*RY+(y-camY)*FY)*U+(y-camY)*DESC*ZS*U-z*U*ZS+(shake?(Math.random()-.5)*shake*14:0)}
 const rgb=(c,f)=>`rgb(${Math.min(255,c[0]*f|0)},${Math.min(255,c[1]*f|0)},${Math.min(255,c[2]*f|0)})`;
 function poly(p,fill,stroke){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke();}}
 const P=(x,y,z)=>[sx(x,y,z),sy(x,y,z)];
@@ -34,7 +37,7 @@ let sk,objs=[],terr=[],genY=0,parts=[],pops=[],slow=0,inv=0,hint='',deadT=0,newB
 const G=24;
 function lane(i){return i*LW}
 function reset(){
- sk={x:0,y:0,z:0,vz:0,gvz:0,tl:0,air:false,grind:null,tricks:0,spin:0,spinT:0,buf:0,sq:0,lean:0,gscore:0,trickNames:[],at:0,onRamp:0,pt:.5,pa:0,kick:1,sm:1,boost:0,magnet:0,shield:false,wr:0,wscore:0,stage:0,spd:7};
+ sk={x:0,y:0,z:0,vz:0,gvz:0,v:5,vx:0,air:false,grind:null,tricks:0,spin:0,spinT:0,buf:0,sq:0,lean:0,gscore:0,trickNames:[],at:0,onRamp:0,pt:.5,pa:0,kick:1,sm:1,boost:0,magnet:0,shield:false,wr:0,wscore:0,stage:0,spd:7};
  objs=[];terr=[];decY=-12;genY=9;parts=[];pops=[];score=0;hearts=3;combo=0;t=0;dist=0;slow=0;inv=0;deadT=0;newBest=false;coins=0;
  camX=0;camY=0;shake=0;while(genY<camY+34)spawn();updHud();
 }
@@ -147,8 +150,10 @@ const mult=()=>Math.min(10,1+combo);
 function pop(txt,col,big){pops.push({txt,col:col||'#fff',t:0,big})}
 function spark(x,y,z,n,col){for(let i=0;i<n;i++)parts.push({x,y,z,vx:rnd(-1.5,1.5),vy:rnd(-1,2),vz:rnd(1,3.5),l:rnd(.25,.5),a:0,c:col||GOLD})}
 // ---------- input ----------
-const inp={lane:0,jump:0};
-function laneMove(d){if(state==='play'&&!sk.grind)sk.tl=clamp(sk.tl+d,-2,2)}
+let kL=0,kR=0,dragDir=0,tiltRaw=0,tiltBase=null,tiltOn=localStorage.getItem('kfc-tilt')==='1',tiltBound=false;const btnDir={};
+function tiltRead(e){const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;const v=ang===90?-(e.beta||0):(ang===270||ang===-90)?(e.beta||0):(e.gamma||0);if(tiltBase===null)tiltBase=v;tiltRaw=v}
+async function enableTilt(){try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){tiltOn=false;localStorage.setItem('kfc-tilt','0');return false}}if(!tiltBound){addEventListener('deviceorientation',tiltRead);tiltBound=true}tiltBase=null;return true}catch(e){return false}}
+function steerDir(){let v=kL*-1+kR+dragDir;for(const k in btnDir)v+=btnDir[k];if(tiltOn&&tiltBase!==null){const d=(tiltRaw-tiltBase)/20;v+=Math.abs(d)<.07?0:clamp(d,-1,1)}return clamp(v,-1,1)}
 function doJump(){
  if(state!=='play')return;
  if(sk.grind){sk.grind.rider=0;sk.vz=7+0;endGrind(true);return}
@@ -158,16 +163,17 @@ function doJump(){
 }
 const ctl=$('ctl');const ptr={};
 ctl.addEventListener('pointerdown',e=>{snd.init();const b=e.target.closest('[data-d]');
- if(b){laneMove(+b.dataset.d);b.classList.add('on');ptr[e.pointerId]={b};return}
- if(e.clientX>innerWidth*.5){doJump();ptr[e.pointerId]={j:1};$('bJ').classList.add('on')}else ptr[e.pointerId]={x:e.clientX,sw:1};
+ if(b){btnDir[e.pointerId]=+b.dataset.d;b.classList.add('on');ptr[e.pointerId]={b};try{ctl.setPointerCapture(e.pointerId)}catch(_){}return}
+ if(e.clientX>innerWidth*.5){doJump();ptr[e.pointerId]={j:1};$('bJ').classList.add('on')}else ptr[e.pointerId]={x:e.clientX,drag:1};
  try{ctl.setPointerCapture(e.pointerId)}catch(_){}});
-ctl.addEventListener('pointermove',e=>{const p=ptr[e.pointerId];if(p&&p.sw){const dx=e.clientX-p.x;if(Math.abs(dx)>24){laneMove(dx>0?1:-1);p.x=e.clientX}}});
-const up=e=>{const p=ptr[e.pointerId];if(p){if(p.b)p.b.classList.remove('on');if(p.j)$('bJ').classList.remove('on')}delete ptr[e.pointerId]};
+ctl.addEventListener('pointermove',e=>{const p=ptr[e.pointerId];if(p&&p.drag)dragDir=clamp((e.clientX-p.x)/45,-1,1)});
+const up=e=>{const p=ptr[e.pointerId];if(p){if(p.b)p.b.classList.remove('on');if(p.j)$('bJ').classList.remove('on');if(p.drag)dragDir=0}delete btnDir[e.pointerId];delete ptr[e.pointerId]};
 ctl.addEventListener('pointerup',up);ctl.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key;
- if(k==='ArrowLeft'||k==='a'||k==='A')laneMove(-1);else if(k==='ArrowRight'||k==='d'||k==='D')laneMove(1);
+ if(k==='ArrowLeft'||k==='a'||k==='A')kL=1;else if(k==='ArrowRight'||k==='d'||k==='D')kR=1;
  else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'){e.preventDefault();snd.init();if(state==='title'||state==='over')start();else doJump()}
  else if(k==='p'||k==='Escape')togglePause();});
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')kL=0;else if(k==='ArrowRight'||k==='d'||k==='D')kR=0});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 $('pauseBtn').addEventListener('click',()=>togglePause());
@@ -177,7 +183,7 @@ $('muteBtn').addEventListener('click',()=>{snd.init();snd.toggle();muteLabel()})
 function hurt(why){
  if(inv>0||state!=='play'||sk.boost>0)return;
  if(sk.shield){sk.shield=false;inv=.9;shake=.3;pop('SHIELD BLOCKED','#3fe0ff',1);spark(sk.x,sk.y,sk.z+.5,16,'#3fe0ff');snd.pop();return}
- hearts--;combo=0;slow=1;inv=1.5;shake=.5;sk.tricks=0;sk.trickNames=[];sk.grind&&endGrind(false);
+ hearts--;combo=0;slow=1;sk.v=Math.max(3.5,sk.v*.55);inv=1.5;shake=.5;sk.tricks=0;sk.trickNames=[];sk.grind&&endGrind(false);
  navigator.vibrate&&navigator.vibrate(why==='fall'?60:90);snd.crash();spark(sk.x,sk.y,sk.z+.4,14,'#ff6a6a');
  pop(why==='fall'?'OUCH!':'WIPEOUT!','#ff6a6a',1);updHud();
  if(hearts<=0){state='dying';deadT=0;snd.musicStop();snd.over();track('run_end',{score:Math.round(score),dist:Math.round(dist)})}
@@ -198,14 +204,22 @@ function update(dt){
  t+=dt;const play=state==='play';
  if(shake>0)shake=Math.max(0,shake-dt*1.6);
  if(slow>0)slow=Math.max(0,slow-dt);if(inv>0)inv=Math.max(0,inv-dt);
- const base=Math.min(11,6.2+t*.04);
- if(!sk.air&&!sk.grind&&state!=='dying'){sk.pt+=dt;if(sk.pt>.8){sk.pt=0;sk.pa=.5;sk.kick=1.2;if(state==='play')spark(sk.x,sk.y-.3,sk.z,3,'#cfc6ff')}}
- if(sk.pa>0)sk.pa-=dt;sk.kick*=Math.exp(-dt*2.2);
- const slope=clamp(sk.air?0:sk.gvz/7,-.8,.8);sk.sm+=((1-slope*.3)-sk.sm)*Math.min(1,dt*4);
- let sp=state==='dying'?Math.max(0,3-deadT*5):(base+sk.kick)*sk.sm*(1-.4*slow)*(sk.boost>0?1.32:1);
- if(state==='title')sp=4.6+sk.kick*.5;
+ if(!sk.air&&!sk.grind&&state!=='dying'){sk.pt+=dt;if(sk.pt>.85){sk.pt=0;sk.pa=.5;if(sk.v<9)sk.v+=.7;if(state==='play')spark(sk.x,sk.y-.3,sk.z,3,'#cfc6ff')}}
+ if(sk.pa>0)sk.pa-=dt;
+ const DESCP=.09+Math.min(.07,dist/8000);
+ let acc=0;if(!sk.air){const dz=(th(sk.x,sk.y+.3,true)-th(sk.x,sk.y-.3,true))/.6;acc=9*(DESCP-dz)}
+ acc-=.01*sk.v*sk.v;
+ if(state==='title')sk.v=4.8;else if(state==='dying')sk.v*=Math.exp(-dt*3.5);else sk.v=clamp(sk.v+acc*dt,2.8,16);
+ let sp=sk.v*(sk.boost>0?1.32:1);
  sk.buf=Math.max(0,sk.buf-dt);if(sk.sq>0)sk.sq-=dt;if(sk.spinT>0){sk.spinT-=dt;sk.spin=1-sk.spinT/.5}
- sk.x+=(lane(sk.tl)-sk.x)*Math.min(1,dt*13);sk.lean+=((lane(sk.tl)-sk.x)*1.6-sk.lean)*Math.min(1,dt*10);
+ if(sk.grind){sk.vx=0;sk.x=sk.grind.x}else{
+  const stIn=play?steerDir():(state==='title'?clamp(-sk.x*.9,-1,1):0);
+  sk.vx+=(stIn*5.4-sk.vx)*Math.min(1,dt*(sk.air?3:8));
+  sk.vx-=cc(sk.y)*sk.v*sk.v*1.5*dt*(sk.air?.4:1);
+  sk.x+=sk.vx*dt;
+  if(sk.x>3.55){sk.x=3.55;if(sk.vx>0)sk.vx=0;sk.v*=1-.5*dt}else if(sk.x<-3.55){sk.x=-3.55;if(sk.vx<0)sk.vx=0;sk.v*=1-.5*dt}
+ }
+ sk.lean+=(sk.vx*.28-sk.lean)*Math.min(1,dt*10);
  const py=sk.y;sk.y+=sp*dt;
  if(play){dist+=sp*dt;score+=sp*dt*2}
  const gh=groundH(sk.x,sk.y);
@@ -217,7 +231,7 @@ function update(dt){
   sk.at+=dt;sk.vz-=G*dt;sk.z+=sk.vz*dt;
   if(state!=='title'&&sk.vz<=0&&play){
    for(const o of objs){if(o.t==='rail'&&Math.abs(o.x-sk.x)<.5&&sk.y>=o.y&&sk.y<o.y+o.len-.6&&sk.z<=o.h+.05&&sk.z>=o.h-.7){
-     sk.grind=o;sk.air=false;sk.z=o.h;sk.vz=0;sk.x=o.x;sk.tl=Math.round(o.x/LW);sk.gscore=0;
+     sk.grind=o;sk.air=false;sk.z=o.h;sk.vz=0;sk.x=o.x;sk.vx=0;sk.gscore=0;
      if(sk.tricks>0){const pts=sk.tricks*150*mult();score+=pts;sk.gscore+=pts}
      sk.tricks=0;snd.grind(true);snd.beep(900,.08,'square',.8);break}}
   }
@@ -260,7 +274,7 @@ function update(dt){
  const stg=stageAt(sk.y);if(stg!==sk.stage&&play){sk.stage=stg;pop(`STAGE: ${TH[stg].name}`,'#fff',1);track('stage',{stage:stg})}
  snd.set(stageAt(sk.y),sp);
  // gen / cull
- camY=sk.y;camX+=(sk.x*.5-camX)*Math.min(1,dt*6);
+ camY=sk.y;camX+=(cen(sk.y)+sk.x*.5-camX)*Math.min(1,dt*6);
  while(genY<camY+34)spawn();decorTo();
  if(objs.length>300){const lim=camY-12;objs=objs.filter(o=>o.y+(o.len||0)>lim);terr=terr.filter(o=>o.y+o.len>lim)}
  // particles
@@ -269,7 +283,7 @@ function update(dt){
  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1.1);
  if(state==='dying'){deadT+=dt;if(deadT>1)gameOver()}
  // hints
- if(play&&runs<3){hint=t<.4?'':t<3.6?'You push automatically. Swipe or tap ◀ ▶ to change lane':t<7?'Tap the right side to JUMP':t<11?'Land on rails to GRIND. Tap again in the air for TRICKS':t<15?'Ride the bowls and hills for BIG AIR':'';}else hint='';
+ if(play&&runs<3){hint=t<.4?'':t<3.6?'Steer with ◀ ▶, drag the left side, or tilt':t<7?'Tap the right side to JUMP':t<11?'Land on rails to GRIND. Tap again in the air for TRICKS':t<15?'Lean into the curves. Ride dips and hills for BIG AIR':'';}else hint='';
  if(play)updHud();
 }
 function fallRecover(){
@@ -415,7 +429,7 @@ function drawPow(o){
 function drawGround(o){
  if(o.t==='rail'){const h=o.h,x=o.x;
   for(let y=o.y+.4;y<o.y+o.len;y+=1.6){const a=P(x,y,th(x,y,false)),b=P(x,y,h);g.strokeStyle='#8a7fb0';g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
-  poly([P(x-.06,o.y,h),P(x+.06,o.y,h),P(x+.06,o.y+o.len,h),P(x-.06,o.y+o.len,h)],o.hi?'#aaf4ff':'#e8e2ff',INK);
+  {const ys=[];for(let y=o.y;y<o.y+o.len;y+=1.2)ys.push(y);ys.push(o.y+o.len);poly(ys.map(y=>P(x-.06,y,h)).concat(ys.map(y=>P(x+.06,y,h)).reverse()),o.hi?'#aaf4ff':'#e8e2ff',INK)}
  }else if(o.t==='ramp'){const x0=o.x-o.w,x1=o.x+o.w,y0=o.y,y1=o.y+o.len,h=o.h;
   poly([P(x1,y0,0),P(x1,y1,0),P(x1,y1,h)],rgb([90,60,170],.62),INK);
   poly([P(x0,y0,0),P(x1,y0,0),P(x1,y1,h),P(x0,y1,h)],rgb([255,210,63],1),INK);
@@ -499,9 +513,10 @@ function updHud(){
 const links=`<div class="links"><a class="badge" href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a> <a class="badge coffee" href="https://buy.stripe.com/28E28jfGF1lH4gUdGYaAw0h" target="_blank" rel="noopener">☕ Buy me a coffee $5</a> <a class="badge" href="/privacy">Privacy</a></div>`;
 function showTitle(){
  ov.innerHTML=`<div class="panel"><h1>KICKFLIP<br>CITY</h1><div class="sub">Endless road. Big air. Sick grinds.</div>
- <button class="btn" id="go">SKATE!</button>
- <div class="how"><b>◀ ▶</b> or swipe on the left to change lane<br><b>Right side</b> tap to jump. Tap again in the air for a trick<br><b>Rails:</b> land on one to grind, jump to leave<br><b>Pickups:</b> ⚡ boost, 🧲 magnet, 🛡 shield. Ride up bowl walls for WALL RIDE points and jump onto the high rail<br><b>Ramps</b> launch you over gaps (follow the neon chevrons). Ride bowls, rollers and dips for speed and BIG AIR. You push automatically and have 3 hearts</div>
+ <button class="btn" id="go">SKATE!</button><button class="btn alt" id="tiltBtn" style="min-height:48px;font-size:16px"></button>
+ <div class="how"><b>Downhill run:</b> steer with <b>◀ ▶</b>, drag on the left, or tilt your phone. Lean into the curves<br><b>Right side</b> tap to jump. Tap again in the air for a trick<br><b>Rails:</b> land on one to grind, jump to leave<br><b>Pickups:</b> ⚡ boost, 🧲 magnet, 🛡 shield. Ride up bowl walls for WALL RIDE points and jump onto the high rail<br><b>Ramps</b> launch you over gaps (follow the neon chevrons). Ride bowls, rollers and dips for speed and BIG AIR. Slopes make you faster. You have 3 hearts</div>
  ${best?`<div class="best">BEST ${fmt(best)}</div>`:''}${links}</div>`;
+ const tb=$('tiltBtn');const tl=()=>{tb.textContent='STEERING: '+(tiltOn?'TILT 📱':'TOUCH 👆')};tl();tb.onclick=async()=>{tiltOn=!tiltOn;localStorage.setItem('kfc-tilt',tiltOn?'1':'0');if(tiltOn&&!(await enableTilt()))tiltOn=false;tl()};
  ov.classList.add('show');$('go').onclick=start;$('hudwrap').style.display='none';$('ctl').style.display='none';
 }
 function showOver(){
@@ -512,7 +527,7 @@ function showOver(){
  ov.classList.add('show');$('go').onclick=start;
 }
 function start(){
- snd.init();reset();state='play';snd.musicStart();ov.classList.remove('show');$('hudwrap').style.display='';$('ctl').style.display='';track('run_start');
+ snd.init();reset();tiltBase=null;if(tiltOn)enableTilt();state='play';snd.musicStart();ov.classList.remove('show');$('hudwrap').style.display='';$('ctl').style.display='';track('run_start');
 }
 function togglePause(){
  if(state==='play'){state='pause';snd.musicStop();ov.innerHTML=`<div class="panel"><h1 style="font-size:40px">PAUSED</h1><button class="btn" id="go">RESUME</button><button class="btn alt" id="quit">QUIT</button></div>`;ov.classList.add('show');
@@ -528,4 +543,4 @@ function frame(now){
 }
 if(/[?&]thanks=1/.test(location.search)){history.replaceState(null,'','/');track('coffee_thanks')}
 reset();state='title';showTitle();requestAnimationFrame(frame);
-window.__kc={dbg:d=>{dist=d},terr:()=>terr,get state(){return state},sk:()=>sk,objs:()=>objs,start,doJump,laneMove,get score(){return score},get hearts(){return hearts},update};
+window.__kc={dbg:d=>{dist=d},terr:()=>terr,get state(){return state},sk:()=>sk,objs:()=>objs,start,doJump,get score(){return score},get hearts(){return hearts},update};
