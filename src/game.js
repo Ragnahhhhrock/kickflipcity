@@ -12,20 +12,21 @@ function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
 addEventListener('resize',resize);resize();
 let camX=0,camY=0,camTh=0,shake=0,SHX=0,SHY=0,cwx=0,cwy=0,ccs=1,csn=0;
 const DESC=.13;
-const RDS=.25;let CXa=[0],CYa=[0],NXa=[1],NYa=[0],THa=[0],Ka=[0],segK=0,segT=0,segLeft=40,lastSign=1,ex=0,ey=0,eth=0;
-function roadReset(){CXa=[0];CYa=[0];NXa=[1];NYa=[0];THa=[0];Ka=[0];segK=0;segT=0;segLeft=40;lastSign=Math.random()<.5?-1:1;ex=0;ey=0;eth=0}
+const RDS=.25;let CXa=[0],CYa=[0],NXa=[1],NYa=[0],THa=[0],Ka=[0],segK=0,segT=0,segLeft=40,segRate=.04,lastSign=1,ex=0,ey=0,eth=0;
+function roadReset(){CXa=[0];CYa=[0];NXa=[1];NYa=[0];THa=[0];Ka=[0];segK=0;segT=0;segLeft=40;segRate=.04;lastSign=Math.random()<.5?-1:1;ex=0;ey=0;eth=0}
 function nextSeg(s){
- const lvl=clamp(s/1100,0,1),r=Math.random();let k=0,len=20;
- if(s<70){k=0;len=rnd(25,40)}
- else if(r<.12+.42*lvl){lastSign=-lastSign;const ang=rnd(2.2,3.1),kk=rnd(.15,.17+.1*lvl);k=lastSign*kk;len=ang/kk}
- else if(r<.3+.3*lvl){k=0;len=rnd(8,16)}
+ const lvl=clamp(s/1100,0,1),r=Math.random();let k=0,len=20;segRate=.04;
+ if(s<60){k=0;len=rnd(25,40)}
+ else if(r<.36){const sg=Math.random()<.5?-1:1,kk=rnd(.19,.23);k=sg*kk;len=(1.57-.25)/kk;segRate=.08} // right-angle corner
+ else if(r<.44+.16*lvl){lastSign=-lastSign;const ang=rnd(2.2,3.1),kk=rnd(.15,.17+.1*lvl);k=lastSign*kk;len=ang/kk;segRate=.08}
+ else if(r<.7){k=0;len=rnd(22,45)}
  else{k=pick([-1,1])*rnd(.02,.05);len=rnd(18,36)}
  segT=k;segLeft=len;
 }
 function roadExtend(to){
  while(Ka.length*RDS<to){
   const sNow=Ka.length*RDS;if(segLeft<=0)nextSeg(sNow);
-  segK+=clamp(segT-segK,-RDS*.04,RDS*.04);segLeft-=RDS;
+  segK+=clamp(segT-segK,-RDS*segRate,RDS*segRate);segLeft-=RDS;
   eth+=segK*RDS;ex+=Math.sin(eth)*RDS;ey+=Math.cos(eth)*RDS;
   CXa.push(ex);CYa.push(ey);NXa.push(Math.cos(eth));NYa.push(-Math.sin(eth));THa.push(eth);Ka.push(segK);
  }
@@ -351,7 +352,7 @@ function update(dt){
  const stg=stageAt(sk.y);if(stg!==sk.stage&&play){sk.stage=stg;pop(`STAGE: ${TH[stg].name}`,'#fff',1);if(stg===1)mp('st1');track('stage',{stage:stg})}
  snd.set(stageAt(sk.y),sp);
  // gen / cull
- camY=sk.y;camX+=(sk.x*.5-camX)*Math.min(1,dt*6);roadExtend(camY+80);camTh+=angDiff(thAt(camY+3),camTh)*Math.min(1,dt*5);
+ camY=sk.y;camX+=(sk.x*.5-camX)*Math.min(1,dt*6);roadExtend(camY+80);camTh+=angDiff(thAt(camY+5),camTh)*Math.min(1,dt*4);
  while(genY<camY+34)spawn();decorTo();
  if(objs.length>300){const lim=camY-12;objs=objs.filter(o=>o.y+(o.len||0)>lim);terr=terr.filter(o=>o.y+o.len>lim)}
  // particles
