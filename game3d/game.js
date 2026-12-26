@@ -138,7 +138,7 @@ let autoMode = false;
 function runStep(dt) {
   const demo = st === 'title', ai = demo || autoMode;
   const want = ai ? auto() : { lat: inp.lat, tap: inp.tap };
-  if (!ai) { if (inp.kx) inp.lat = clamp(inp.lat + inp.kx * 9 * dt, -HW, HW); }
+  if (!ai) { if (tiltOn && !inp.kx) inp.lat = tiltLat; if (inp.kx) inp.lat = clamp(inp.lat + inp.kx * 9 * dt, -HW, HW); }
   P.clock += dt; if (P.invuln > 0) P.invuln -= dt;
   const tgt = st === 'ending' ? 0 : speedFor(P.s) * (P.grind ? 1.04 : 1);
   if (P.speed < tgt) P.speed = Math.min(tgt, P.speed + (demo ? 12 : 9) * dt); else P.speed = Math.max(tgt, P.speed - (st === 'ending' ? 9 : 12) * dt);
@@ -207,11 +207,11 @@ function finish() {
 const screens = { title: $('title'), over: $('over'), pause: $('pausemenu') };
 function showScreen(n) { if (n) { H.banner.classList.remove('go'); H.pop.classList.remove('go'); } for (const k in screens) screens[k].classList.toggle('show', k === n); document.body.classList.toggle('playing', !n); }
 function startRun() {
-  AU.initAudio(); AU.setMuted(muted); st = 'play'; resetRun(); st = 'play'; P.invuln = 1.5; showScreen(null); AU.setIntensity(1);
+  enableTilt(); AU.initAudio(); AU.setMuted(muted); st = 'play'; resetRun(); st = 'play'; P.invuln = 1.5; showScreen(null); AU.setIntensity(1);
   banner('DROP IN', 'REACH THE CHECKPOINT BEFORE TIME RUNS OUT', '#00f0ff', 2600); if (window.gtag) gtag('event', 'start_run');
 }
 function toTitle() { st = 'title'; resetRun(); showScreen('title'); AU.setIntensity(0); $('best').textContent = best ? 'BEST ' + fmt(best) : ''; }
-function pause(on) { if (on && st === 'play') { st = 'paused'; showScreen('pause'); AU.engine(0, false, false, true); } else if (!on && st === 'paused') { st = 'play'; showScreen(null); lastT = performance.now(); } }
+function pause(on) { if (on && st === 'play') { st = 'paused'; showScreen('pause'); AU.engine(0, false, false, true); } else if (!on && st === 'paused') { if (tiltOn) recenter(); st = 'play'; showScreen(null); lastT = performance.now(); } }
 $('go').addEventListener('click', startRun); $('again').addEventListener('click', startRun); $('home').addEventListener('click', toTitle);
 $('pbtn').addEventListener('click', () => pause(true)); $('resume').addEventListener('click', () => pause(false)); $('quit').addEventListener('click', toTitle);
 const mb = [$('mute'), $('mute2')]; const syncMute = () => mb.forEach((b) => { b.textContent = muted ? '🔇' : '🔊'; });
@@ -219,6 +219,36 @@ mb.forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); mute
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 $('best').textContent = best ? 'BEST ' + fmt(best) : '';
 
+// ---------- tilt steering ----------
+let tiltOn = false, tiltWanted = true, tiltRaw = 0, tiltNeutral = 0, tiltCal = 0, tiltLat = 0, tiltSeen = false, tiltListening = false;
+try { tiltWanted = localStorage.getItem('kfc3d-tilt') !== '0'; } catch (e) {}
+function readTilt(ev) {
+  const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0; let t;
+  if (a === 90) t = -(ev.beta || 0); else if (a === 270 || a === -90) t = ev.beta || 0; else if (a === 180) t = -(ev.gamma || 0); else t = ev.gamma || 0;
+  return t;
+}
+function onOrient(ev) {
+  if (ev.gamma == null && ev.beta == null) return; tiltSeen = true; tiltRaw = readTilt(ev);
+  if (tiltCal > 0) { tiltNeutral = tiltNeutral * 0.7 + tiltRaw * 0.3; tiltCal -= 1; }
+  const d = tiltRaw - tiltNeutral, dz = Math.abs(d) < 1.5 ? 0 : d - Math.sign(d) * 1.5;
+  tiltLat = clamp(dz / 20 * HW * 1.05, -HW, HW);
+}
+function recenter() { tiltNeutral = tiltRaw; tiltCal = 6; }
+async function enableTilt() {
+  if (!tiltWanted) { tiltOn = false; updateTiltUI(); return; }
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') { tiltOn = false; updateTiltUI('Motion access denied: using touch steering'); return; } }
+    if (!tiltListening) { addEventListener('deviceorientation', onOrient); tiltListening = true; }
+    tiltOn = true; tiltSeen = false; recenter(); updateTiltUI();
+    setTimeout(() => { if (tiltOn && !tiltSeen) { tiltOn = false; updateTiltUI('No tilt sensor found: using touch steering'); } }, 1800);
+  } catch (e) { tiltOn = false; updateTiltUI('Tilt unavailable: using touch steering'); }
+}
+function updateTiltUI(msg) {
+  document.querySelectorAll('.tiltbtn').forEach((b) => { b.textContent = tiltWanted ? 'STEERING: TILT' : 'STEERING: TOUCH'; });
+  const h = $('tnote'); if (h) h.textContent = msg || '';
+}
+document.querySelectorAll('.tiltbtn').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); tiltWanted = !tiltWanted; try { localStorage.setItem('kfc3d-tilt', tiltWanted ? '1' : '0'); } catch (er) {} updateTiltUI(); if (tiltWanted) enableTilt(); else tiltOn = false; }));
+updateTiltUI();
 // ---------- input ----------
 let drag = null;
 const stage = $('stage');
@@ -229,7 +259,7 @@ stage.addEventListener('pointerdown', (e) => {
 });
 stage.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x0; if (Math.abs(dx) > 10) drag.moved = true;
-  if (drag.moved) { if (P.grounded) inp.lat = clamp(drag.lat0 + dx / (window.innerWidth * 0.34) * HW, -HW, HW); else inp.spin += (e.clientX - drag.lx) * 0.03; }
+  if (drag.moved) { if (P.grounded) { if (!tiltOn) inp.lat = clamp(drag.lat0 + dx / (window.innerWidth * 0.34) * HW, -HW, HW); } else inp.spin += (e.clientX - drag.lx) * 0.03; }
   drag.lx = e.clientX;
 });
 const up = (e) => { if (!drag || e.pointerId !== drag.id) return; if (!drag.moved && performance.now() - drag.t < 320) inp.tap = true; drag = null; };
@@ -334,5 +364,6 @@ resize(); ensureChunks(99); toTitle(); requestAnimationFrame(frame);
 window.__game = {
   P, inp, get st() { return st; }, step(n = 1) { for (let i = 0; i < n; i++) { envT += DT; step(DT); } ensureChunks(99); visuals(DT, DT); environment(DT); hud(); composer.render(); },
   sim(n) { const log = []; let lastC = P.crashes; for (let i = 0; i < n; i++) { envT += DT; step(DT); if (P.crashes !== lastC) { lastC = P.crashes; log.push([Math.round(P.s), P.crash && P.crash.kind, P.crashObs && P.crashObs.t]); } if (st === 'over') break; } return log; },
-  start: startRun, setAuto(v) { autoMode = v; }, skater, camera, renderer, canvas, chunks, pause,
+  start: startRun, tilt: { fire: (g, b) => onOrient({ gamma: g, beta: b }), get on() { return tiltOn; }, recenter },
+  start2: startRun, setAuto(v) { autoMode = v; }, skater, camera, renderer, canvas, chunks, pause,
 };
