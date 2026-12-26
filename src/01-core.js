@@ -26,7 +26,7 @@ try{Object.assign(save,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'))}catch(e
 save.gear=Object.assign({board:0,wheels:0,trucks:0,helmet:0},save.gear);
 const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
 // input: floating thumb stick (screen-relative) + jump button + keyboard
-const IN={sx:0,sy:0,mag:0,jump:false,edge:false};
+const IN={sx:0,sy:0,mag:0,jump:false,edge:false,kick:false};
 let stickId=null,stOx=0,stOy=0,stX=0,stY=0,kx=0,ky=0;const keys={};
 const ctl=$('ctl');
 function updStick(){if(stickId===null){IN.sx=kx;IN.sy=ky;IN.mag=Math.hypot(kx,ky)>0?1:0;return}
@@ -39,9 +39,12 @@ const endSt=e=>{if(e.pointerId===stickId){stickId=null;updStick()}};
 ctl.addEventListener('pointerup',endSt);ctl.addEventListener('pointercancel',endSt);
 const bJ=$('bJ');
 bJ.addEventListener('pointerdown',e=>{audioInit();IN.jump=true;IN.edge=true;bJ.classList.add('on');try{bJ.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+const bK=$('bK');
+bK.addEventListener('pointerdown',e=>{audioInit();IN.kick=true;bK.classList.add('on');try{bK.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+const upK=()=>bK.classList.remove('on');bK.addEventListener('pointerup',upK);bK.addEventListener('pointercancel',upK);
 const upJ=()=>{IN.jump=false;bJ.classList.remove('on')};
 bJ.addEventListener('pointerup',upJ);bJ.addEventListener('pointercancel',upJ);
-addEventListener('keydown',e=>{if(e.repeat&&e.code==='Space')return;keys[e.code]=1;kbd();if(e.code==='Space'||e.code==='Enter'){IN.jump=true;IN.edge=true}if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.repeat&&e.code==='Space')return;keys[e.code]=1;kbd();if(e.code==='Space'||e.code==='Enter'){IN.jump=true;IN.edge=true}if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyK')IN.kick=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0;kbd();if(e.code==='Space'||e.code==='Enter')IN.jump=false});
 function kbd(){kx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0);ky=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);const l=Math.hypot(kx,ky);if(l){kx/=l;ky/=l}updStick()}
 // original arcade-style sound effects (WebAudio)
@@ -51,4 +54,4 @@ function tone(f,d,type,v,slide,delay){if(!AC||muted)return;const t=AC.currentTim
 const SFX={jump:()=>tone(300,.14,'square',.06,260),land:()=>tone(140,.1,'triangle',.12,-70),coin:()=>{tone(880,.07,'square',.05);tone(1320,.1,'square',.05,0,.06)},
  bail:()=>tone(220,.45,'sawtooth',.09,-170),bump:()=>tone(90,.12,'triangle',.14,-30),gate:()=>tone(620,.1,'triangle',.1,260),miss:()=>tone(160,.2,'sawtooth',.07,-60),
  trick:n=>{for(let i=0;i<Math.min(5,n+1);i++)tone(500+i*160,.1,'square',.06,0,i*.07)},medal:m=>{[0,1,2,3].forEach(i=>tone(440*Math.pow(1.26,i+m),.16,'square',.07,0,i*.11))},
- buy:()=>{tone(660,.08,'square',.06);tone(990,.14,'square',.06,0,.08)},warn:()=>{tone(300,.2,'sawtooth',.07,-100);tone(300,.2,'sawtooth',.07,-100,.25)},buzz:()=>tone(95+Math.random()*10,.1,'sawtooth',.025),tick:()=>tone(880,.05,'square',.04)};
+ buy:()=>{tone(660,.08,'square',.06);tone(990,.14,'square',.06,0,.08)},warn:()=>{tone(300,.2,'sawtooth',.07,-100);tone(300,.2,'sawtooth',.07,-100,.25)},buzz:()=>tone(95+Math.random()*10,.1,'sawtooth',.025),tick:()=>tone(880,.05,'square',.04),kick:()=>tone(180,.08,'triangle',.1,90)};
