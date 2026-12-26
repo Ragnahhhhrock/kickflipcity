@@ -45,8 +45,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;fon
 #clkw{flex:1;text-align:center}
 #clk{display:inline-block;min-width:70px;font:700 italic 40px var(--disp);color:var(--cyan);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
 #clk.low{color:#ff4a6a;animation:bl .5s infinite alternate}@keyframes bl{to{transform:scale(1.12)}}
-#muteBtn{pointer-events:auto;font-size:18px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:48px;height:40px;box-shadow:var(--sh)}
-#pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:48px;height:48px;box-shadow:var(--sh)}
+#muteBtn{pointer-events:auto;font-size:18px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:44px;height:44px;box-shadow:var(--sh)}
+#pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:44px;height:44px;box-shadow:var(--sh)}
 #pop{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 italic 34px var(--disp);color:var(--gold);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);opacity:0}
 #pop.go{animation:pp 1.3s ease-out}@keyframes pp{0%{opacity:1;transform:scale(.6)}12%{opacity:1;transform:scale(1.15)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
 #ctl{position:fixed;inset:0;z-index:4;touch-action:none}
@@ -77,7 +77,7 @@ h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="sub2"></div></div><div id="clkw"><div id="clk"></div></div><div style="display:flex;flex-direction:column;gap:6px"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="muteBtn" aria-label="Sound">🔊</button></div></div><div id="pop"></div></div>
+<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="sub2"></div></div><div id="clkw"><div id="clk"></div></div><div style="display:flex;gap:6px"><button id="muteBtn" aria-label="Sound">🔊</button><button id="pauseBtn" aria-label="Pause">❚❚</button></div></div><div id="pop"></div></div>
 <div id="ctl"><div class="cb" id="bJ">JUMP</div></div>
 <div id="ov"></div>
 <script src="/game.js" defer></script>

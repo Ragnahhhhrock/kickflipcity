@@ -5,7 +5,7 @@ const TAU=Math.PI*2,angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=TAU;while(d<-Ma
 function track(n,p){try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}}
 const cv=$('game'),g=cv.getContext('2d');
 let W=0,H=0,U=40,AX=0,AY=0,dpr=1;
-function resize(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+function resize(){dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  U=clamp(Math.min(W,H)/10.5,26,56);AX=W*.5;AY=H*(W>H?.56:.46)}
 addEventListener('resize',resize);resize();
 // camera and projection: x,y ground axes, z up. Larger x+y is nearer the viewer.
