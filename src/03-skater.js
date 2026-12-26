@@ -23,8 +23,9 @@ function moveFree(dt,cfg){
  const gr=gear();
  if(S.bail>0){S.bail-=dt;S.v=0;return}
  const [wx,wy]=stickWorld(),act=IN.mag>.15;
+ if(IN.kick&&!S.air&&!cfg.noKick){S.v=Math.min(gr.vmax*1.45,Math.max(S.v,2)+3.2);S.kicked=.45;SFX.kick()}
  if(!S.air){if(act){const d=angDiff(Math.atan2(wy,wx),S.h),mx=gr.turn*dt*(.55+.45*IN.mag);S.h+=clamp(d,-mx,mx);S.lean=lerp(S.lean,clamp(d*1.5,-1,1),.25)}else S.lean*=.88;
-  const vt=cfg.vt!==undefined?cfg.vt:(act?gr.vmax*(.65+.35*IN.mag):gr.vmax*cfg.idle);S.v+=(vt-S.v)*Math.min(1,(vt>S.v?(cfg.accel||3):2.2)*dt)}
+  const vt=cfg.vt!==undefined?cfg.vt:(act?gr.vmax*(.65+.35*IN.mag):gr.vmax*cfg.idle);S.kicked=Math.max(0,(S.kicked||0)-dt);if(S.v>vt)S.v+=(vt-S.v)*Math.min(1,(S.kicked>0?.35:2.2)*dt);else S.v+=(vt-S.v)*Math.min(1,(cfg.accel||3)*dt)}
  const vx=Math.cos(S.h)*S.v,vy=Math.sin(S.h)*S.v,r=.28;let hit=false;
  const ok=(x,y)=>!MODE.blocked(x+r,y+r,S.z)&&!MODE.blocked(x-r,y+r,S.z)&&!MODE.blocked(x+r,y-r,S.z)&&!MODE.blocked(x-r,y-r,S.z);
  let nx=S.x+vx*dt;if(ok(nx,S.y))S.x=nx;else hit=true;

@@ -22,7 +22,7 @@ function mkRamps(){ramps.length=0;
   if(ramps.some(o=>Math.abs(o.x0-r.x0)<6&&Math.abs(o.y0-r.y0)<6))continue;r.d=d;r.h=1.15;ramps.push(r)}}
 function rampZ(r,x,y){if(x<r.x0||x>r.x1||y<r.y0||y>r.y1)return -1;const L=r.d<2?r.x1-r.x0:r.y1-r.y0,u=r.d===0?x-r.x0:r.d===1?r.x1-x:r.d===2?y-r.y0:r.y1-y;return r.h*clamp(u/L,0,1)}
 function cityGround(x,y){let z=0;for(const r of ramps){const q=rampZ(r,x,y);if(q>z)z=q}return z}
-function solidAt(x,y,z){const tx=Math.floor(x),ty=Math.floor(y);if(tk(tx,ty)===9)return true;if(bldH(tx,ty)>z-.05)return true;
+function solidAt(x,y,z){const tx=Math.floor(x),ty=Math.floor(y);if(tk(tx,ty)===9)return true;{const bh=bldH(tx,ty);if(bh>0&&bh>z+.2)return true}
  for(const r of ramps){const q=rampZ(r,x,y);if(q>z+.5)return true}return false}
 // coins and pedestrians
 let coins=[],peds=[],drones=[];

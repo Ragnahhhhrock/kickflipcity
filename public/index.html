@@ -52,6 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;fon
 #ctl{position:fixed;inset:0;z-index:4;touch-action:none}
 .cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 24px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
 .cb.on{transform:translate(4px,4px);box-shadow:none}
+#bK{width:92px;height:92px;right:calc(env(safe-area-inset-right) + 150px);bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--cyan);font-size:20px}
 #bJ{width:122px;height:122px;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 30px);background:var(--pink)}
 #ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(27,16,51,.93);overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #ov.show{display:block}
@@ -78,7 +79,7 @@ h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:
 <body>
 <canvas id="game"></canvas>
 <div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="sub2"></div></div><div id="clkw"><div id="clk"></div></div><div style="display:flex;gap:6px"><button id="muteBtn" aria-label="Sound">🔊</button><button id="pauseBtn" aria-label="Pause">❚❚</button></div></div><div id="pop"></div></div>
-<div id="ctl"><div class="cb" id="bJ">JUMP</div></div>
+<div id="ctl"><div class="cb" id="bK">KICK</div><div class="cb" id="bJ">JUMP</div></div>
 <div id="ov"></div>
 <script src="/game.js" defer></script>
 </body>

@@ -10,7 +10,7 @@ function newRun(){run={score:0,tricks:0,passes:3,helmet:save.gear.helmet,earned:
 function title(){state='title';MODE=CITY;if(!run){mkRamps();coins=[];spawnCoins(40);spawnPeds();resetSkater(25.5,25.5,-Math.PI/2)}
  showOv(`<div class="panel"><h1>KICKFLIP<br>CITY</h1><div class="sub">Open-city skating. Four parks. One clock.</div>
  <button class="btn" id="go">SKATE</button>
- <div class="how"><b>Steer:</b> drag anywhere on the left, the board turns toward your thumb. Let go to coast.<br><b>JUMP:</b> the pink button. In the air hold the stick <b>left or right</b> to spin. Land straight: 180° to 720°+ pay big.<br><b>Parks:</b> roll onto a <b>glowing pad</b> to spend a pass and compete for a medal. Medals pay cash and passes.<br><b>Shops:</b> orange and purple pads. Buy gear and passes.<br><b>The clock:</b> finish an event for more time. When it hits zero, patrol drones hunt you. Duck into a park to escape.</div>
+ <div class="how"><b>Steer:</b> drag anywhere on the left, the board turns toward your thumb. Let go to coast.<br><b>KICK:</b> tap the blue button to push off and speed up. Tap again to keep your speed.<br><b>JUMP:</b> the pink button. In the air hold the stick <b>left or right</b> to spin. Land straight: 180° to 720°+ pay big.<br><b>Parks:</b> roll onto a <b>glowing pad</b> to spend a pass and compete for a medal. Medals pay cash and passes.<br><b>Shops:</b> orange and purple pads. Buy gear and passes.<br><b>The clock:</b> finish an event for more time. When it hits zero, patrol drones hunt you. Duck into a park to escape.</div>
  <div class="best">BEST ${fmt(save.best)} · CASH $${fmt(save.cash)}</div>${links}</div>`);
  $('go').onclick=()=>{audioInit();newRun()}}
 function enterPad(p){
@@ -118,7 +118,7 @@ let last=0;
 function frame(ms){requestAnimationFrame(frame);const dt=Math.min(.033,(ms-last)/1000||.016);last=ms;
  if(!paused){if(state==='city')updCity(dt);else if(state==='event')updEvent(dt);else if(state==='title'){MODE=CITY;S.h+=dt*.2;cam.x=S.x;cam.y=S.y}
   if(state==='wait'){vertical(dt)}}
- IN.edge=false;hud();render(ms/1000)}
+ IN.edge=false;IN.kick=false;hud();render(ms/1000)}
 $('pauseBtn').onclick=()=>{if(state!=='city'&&state!=='event')return;paused=true;showOv(`<div class="panel"><h1 style="font-size:40px">PAUSED</h1><button class="btn" id="go">RESUME</button><button class="btn alt" id="qt">Quit to title</button></div>`);$('go').onclick=()=>{paused=false;hideOv()};$('qt').onclick=()=>{paused=false;run=null;E=null;title()}};
 $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='city'||state==='event')&&!paused)$('pauseBtn').click()});
