@@ -70,26 +70,13 @@ h1{margin:0;font:700 italic 54px/.95 var(--disp);color:var(--pink);text-shadow:0
 #ob{font:700 18px var(--disp);color:var(--pink);letter-spacing:.1em}
 .badge{position:fixed;z-index:11;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 6px);text-align:center;font:600 10px var(--disp);letter-spacing:.1em;opacity:.7;display:none}
 body:not(.playing) .badge{display:block}.badge a{color:inherit}
-#vig{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,#0000 45%,#ff2fd0aa 100%)}
-.bar{height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}#momf{height:100%;width:30%;background:linear-gradient(90deg,#00f0ff,#ffe14a)}
-#mm{margin-bottom:5px;font:600 10px var(--disp);letter-spacing:.14em;opacity:.9;max-width:55%}#mm i{font-style:normal;color:var(--gold)}
-#bw{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 118px);width:92px;opacity:0}
-#bst{height:100%;width:0;background:#ffe14a;box-shadow:0 0 10px #ffe14a}#bst.on{background:#fff}
-#boost{position:fixed;z-index:4;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 34px);width:92px;height:92px;border-radius:50%;border:3px solid var(--gold);background:#07010fb0;color:var(--gold);font:700 italic 15px var(--disp);box-shadow:0 0 14px #ffe14a55;display:none;touch-action:none;align-items:center;justify-content:center}
-#boost.on{background:var(--gold);color:#07010f}#boost.rdy{box-shadow:0 0 26px #ffe14a;animation:rd .5s infinite alternate}@keyframes rd{to{transform:scale(1.06)}}
-body.playing #boost{display:flex}body.playing #bw{opacity:1}
-#balw{position:fixed;z-index:3;left:12%;right:12%;top:46%;text-align:center;display:none;pointer-events:none;font:600 10px var(--disp);letter-spacing:.16em}
-#balb{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#ff3b5c,#ffffff22 30%,#ffffff22 70%,#ff3b5c);margin-bottom:4px;border:1px solid #fff5}#balk{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;background:var(--gold);box-shadow:0 0 10px var(--gold);border-radius:3px}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Kickflip City 3D downhill skateboarding game"></canvas>
-<div id="vig"></div>
 <div id="stage"></div>
 <div id="hud"><div class="l"><div id="score" class="glow">0</div><div id="combo"></div><div id="speed"></div></div><div id="mid"><span id="time" class="glow">42</span><small>SECONDS</small></div><div class="r"><button class="ib" id="pbtn" aria-label="Pause">II</button><button class="ib" id="mute" aria-label="Sound">🔊</button></div></div>
-<div id="hud2"><div id="mm"><span>MOMENTUM <i id="momt"></i></span><div class="bar"><div id="momf"></div></div></div><div id="bw"><div class="bar"><div id="bst"></div></div></div><div id="pb"><div id="prog"></div></div><div class="row"><span id="zone"></span><span id="cpn"></span><span id="lvl"></span></div></div>
-<div id="balw"><div id="balb"><div id="balk"></div></div><small>BALANCE · DRAG TO COUNTER</small></div>
-<button id="boost" aria-label="Boost"><b>BOOST</b></button>
+<div id="hud2"><div id="pb"><div id="prog"></div></div><div class="row"><span id="zone"></span><span id="cpn"></span><span id="lvl"></span></div></div>
 <div id="pop"></div><div id="banner"><div id="bt"></div><div id="bs"></div></div>
 <div class="scr" id="title"><h1>KICKFLIP<span>CITY</span></h1><div class="tag">ENDLESS NEON DOWNHILL</div><button class="btn" id="go">DROP IN</button><div id="best"></div>
 <div class="help"><b>DRAG</b> to steer · <b>TAP</b> to jump, tap again in air to flip<br><b>DRAG</b> in the air to spin · land straight or bail<br>Grind rails, leap chasms, grab rings.<br>Hit every <b>checkpoint</b> before the clock runs out.</div><button class="ib" id="mute2" style="margin-top:16px" aria-label="Sound">🔊</button></div>
