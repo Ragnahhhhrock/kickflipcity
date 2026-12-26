@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CH, HW, ZONES, ZONE_LEN, cx, cy, groundY, feat, rng, zoneIdx } from './track.js';
+const mkMat = (c) => new THREE.LineBasicMaterial({ color: c });
 
 const colCache = {};
 const C = (hex) => colCache[hex] || (colCache[hex] = new THREE.Color(hex));
@@ -78,6 +79,7 @@ export function buildChunk(k) {
     for (let i = -4; i <= 4; i++) B.line(x + i * 1.2, y + 7.2, -s, x + i * 1.2 + 0.7, y + 4.4, -s, '#ffe14a', 0.55);
     grp.userData.gate = f.gate;
   }
+  f.pads.forEach((pd) => { for (let q = 0; q < 3; q++) { const s = pd.s + q * 1.2, x = cx(s) + pd.lat, y = cy(s) + 0.07, w = 1.5; B.line(x - w, y, -s - 0.7, x, y, -s + 0.2, q % 2 ? '#ffe14a' : '#00f0ff'); B.line(x + w, y, -s - 0.7, x, y, -s + 0.2, q % 2 ? '#ffe14a' : '#00f0ff'); B.line(x - w, y, -s - 0.9, x, y, -s, q % 2 ? '#ffe14a' : '#00f0ff'); B.line(x + w, y, -s - 0.9, x, y, -s, q % 2 ? '#ffe14a' : '#00f0ff'); } });
   // zone props
   const N = zi === 1 ? 9 : 8;
   for (let i = 0; i < N; i++) {
@@ -97,6 +99,7 @@ export function buildChunk(k) {
   grp.add(fm, em);
   grp.userData.rings = [];
   f.rings.forEach((rg) => { const m = new THREE.Mesh(G.ring, ringMat); m.position.set(cx(rg.s) + rg.lat, cy(rg.s) + rg.y, -rg.s); m.rotation.y = -Math.atan(cx(rg.s + 1) - cx(rg.s)); m.userData.rg = rg; grp.add(m); grp.userData.rings.push(m); });
+  grp.userData.movers = f.mv.map((m) => { const o = makeMover(m); grp.add(o.root); return o; });
   grp.userData.geos = [fg, eg];
   return grp;
 }
@@ -116,4 +119,16 @@ export function makeSky() {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
   const stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 2.2, color: '#ffffff', fog: false, sizeAttenuation: false, depthWrite: false })); stars.renderOrder = -2;
   return { dome, sun, moon, stars, skyMat };
+}
+
+const moverGeo = { box: new THREE.BoxGeometry(1, 1, 1), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 8) };
+const moverEdges = { box: new THREE.EdgesGeometry(moverGeo.box), cyl: new THREE.EdgesGeometry(moverGeo.cyl, 20) };
+const darkMat = new THREE.MeshBasicMaterial({ color: '#0a0420' });
+function addBox(parent, geoKey, x, y, z, sx, sy, sz, edge) { const m = new THREE.Mesh(moverGeo[geoKey], darkMat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.add(new THREE.LineSegments(moverEdges[geoKey], mkMat(edge))); parent.add(m); return m; }
+function makeMover(m) {
+  const root = new THREE.Group(), o = { root, m };
+  if (m.t === 'car') { addBox(root, 'box', 0, 0.5, 0, 1.8, 0.7, 3.6, '#ff2fd0'); addBox(root, 'box', 0, 1.1, 0.2, 1.4, 0.5, 1.8, '#00f0ff'); addBox(root, 'box', 0, 0.55, 1.85, 1.5, 0.15, 0.1, '#ff3b5c'); addBox(root, 'box', 0, 0.55, -1.85, 1.5, 0.15, 0.1, '#ffffff'); }
+  else if (m.t === 'barrel') { o.spin = new THREE.Object3D(); const c = addBox(o.spin, 'cyl', 0, 0, 0, 1.0, 1.4, 1.0, '#ff9a1f'); c.rotation.x = Math.PI / 2; o.spin.position.y = 0.5; root.add(o.spin); }
+  else { addBox(root, 'box', -HW - 0.2, 0.7, 0, 0.3, 1.4, 0.3, '#ff3b5c'); addBox(root, 'box', HW + 0.2, 0.7, 0, 0.3, 1.4, 0.3, '#ff3b5c'); o.beam = addBox(root, 'box', 0, 0.28, 0, HW * 2, 0.12, 0.16, '#ff3b5c'); o.beam.material = new THREE.MeshBasicMaterial({ color: '#ff3b5c' }); }
+  return o;
 }
