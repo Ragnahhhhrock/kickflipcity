@@ -11,18 +11,18 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="canonical" href="https://www.kickflipcity.com/">
-<meta name="description" content="Kickflip City is a free mobile-first isometric skateboarding game. Skate an endless road, hit ramps, grind rails and dodge obstacles.">
+<meta name="description" content="Kickflip City is a free mobile-first isometric skateboarding game. Roam an open city, enter four skate parks, win medals, spin big airs and outrun patrol drones.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kickflip City">
-<meta property="og:title" content="Kickflip City: free endless isometric skating game">
-<meta property="og:description" content="Endless road. Big air. Sick grinds. Plays in your phone browser.">
+<meta property="og:title" content="Kickflip City: free open-city isometric skating game">
+<meta property="og:description" content="Open city. Four skate parks. Big spins. Plays in your phone browser.">
 <meta property="og:url" content="https://www.kickflipcity.com/">
 <meta property="og:image" content="https://www.kickflipcity.com/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kickflip City logo on a neon purple isometric grid">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kickflip City: free endless isometric skating game">
-<meta name="twitter:description" content="Endless road. Big air. Sick grinds. Plays in your phone browser.">
+<meta name="twitter:title" content="Kickflip City: free open-city isometric skating game">
+<meta name="twitter:description" content="Open city. Four skate parks. Big spins. Plays in your phone browser.">
 <meta name="twitter:image" content="https://www.kickflipcity.com/og-image.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"A mobile-first endless downhill skateboarding game: steep drops, chasm jumps and tight twists on timber and concrete.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 
@@ -39,20 +39,20 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 #game{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hudwrap{position:fixed;inset:0;pointer-events:none;z-index:5}
-#hud{padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start}
-#sc{font:700 italic 34px var(--disp);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-#mul{font:700 italic 16px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink);min-height:20px}
-#hearts{font-size:24px;color:#ff4a6a;text-shadow:2px 2px 0 var(--ink);letter-spacing:2px;text-align:center;margin-top:4px}
+#hud{padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+#sc{font:700 italic 32px var(--disp);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+#sub2{font:700 italic 13px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+#clkw{flex:1;text-align:center}
+#clk{display:inline-block;min-width:70px;font:700 italic 40px var(--disp);color:var(--cyan);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
+#clk.low{color:#ff4a6a;animation:bl .5s infinite alternate}@keyframes bl{to{transform:scale(1.12)}}
 #muteBtn{pointer-events:auto;font-size:18px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:48px;height:40px;box-shadow:var(--sh)}
-#pw{display:flex;gap:6px;justify-content:center;margin-top:-2px}
-#pw span{font:700 italic 14px var(--disp);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:2px 10px;box-shadow:3px 3px 0 var(--ink)}
 #pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:48px;height:48px;box-shadow:var(--sh)}
+#pop{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 italic 34px var(--disp);color:var(--gold);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);opacity:0}
+#pop.go{animation:pp 1.3s ease-out}@keyframes pp{0%{opacity:1;transform:scale(.6)}12%{opacity:1;transform:scale(1.15)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
 #ctl{position:fixed;inset:0;z-index:4;touch-action:none}
-.cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 22px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
+.cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 24px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
 .cb.on{transform:translate(4px,4px);box-shadow:none}
-#bL,#bR{width:84px;height:84px;bottom:calc(env(safe-area-inset-bottom) + 26px);background:var(--cyan);font-size:32px}
-#bL{left:calc(env(safe-area-inset-left) + 14px)}#bR{left:calc(env(safe-area-inset-left) + 112px)}
-#bJ{width:116px;height:116px;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 26px);background:var(--pink);font-size:22px;pointer-events:none}
+#bJ{width:122px;height:122px;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 30px);background:var(--pink)}
 #ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(27,16,51,.93);overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
 #ov.show{display:block}
 .panel{max-width:480px;margin:0 auto}
@@ -77,12 +77,8 @@ h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="mul"></div></div><div id="hearts"></div><div style="display:flex;flex-direction:column;gap:6px"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="muteBtn" aria-label="Sound">🔊</button></div></div><div id="pw"></div></div>
-<div id="ctl">
-  <button class="cb" id="bL" data-d="-1" aria-label="Lane left">◀</button>
-  <button class="cb" id="bR" data-d="1" aria-label="Lane right">▶</button>
-  <div class="cb" id="bJ">JUMP</div>
-</div>
+<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="sub2"></div></div><div id="clkw"><div id="clk"></div></div><div style="display:flex;flex-direction:column;gap:6px"><button id="pauseBtn" aria-label="Pause">❚❚</button><button id="muteBtn" aria-label="Sound">🔊</button></div></div><div id="pop"></div></div>
+<div id="ctl"><div class="cb" id="bJ">JUMP</div></div>
 <div id="ov"></div>
 <script src="/game.js" defer></script>
 </body>
