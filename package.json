@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
-    "build:previews": "node build-previews.mjs"
+    "build:previews": "node build-previews.mjs",
+    "build:neon": "node build-neon.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
