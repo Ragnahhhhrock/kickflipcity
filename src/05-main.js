@@ -67,7 +67,7 @@ function updEvent(dt){
  if(E.t>=E.def.limit||E.finish){E.t=Math.min(E.t,E.def.limit);state='wait';setTimeout(()=>{if(state==='wait')finishEvent()},700)}}
 // rendering
 const SKY=[['#2a1458','#120a24']];
-function drawBg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2d1763');gr.addColorStop(1,'#120a24');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+function drawBg(){g.setTransform(dpr,0,0,dpr,0,0);const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#2d1763');gr.addColorStop(1,'#120a24');g.fillStyle=gr;g.fillRect(0,0,W,H)}
 function drawGround(tile,gf,R){
  const cx=cam.x|0,cy=cam.y|0;
  for(let tx=cx-R;tx<=cx+R;tx++)for(let ty=cy-R;ty<=cy+R;ty++){
@@ -88,10 +88,10 @@ function pedDraw(p){const z=0,a=P(p.x,p.y,0);if(p.fall>0){g.fillStyle=rgb(p.col,
  const b=P(p.x,p.y,.9),sw=Math.sin(p.t*8)*U*.08;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(a[0],a[1],U*.22,U*.1,0,0,TAU);g.fill();g.lineCap='round';g.lineWidth=U*.12;g.strokeStyle='#33406e';g.beginPath();g.moveTo(a[0]-sw,a[1]);g.lineTo(b[0],b[1]+U*.1);g.moveTo(a[0]+sw,a[1]);g.lineTo(b[0],b[1]+U*.1);g.stroke();
  g.lineWidth=U*.28;g.strokeStyle=rgb(p.col,1);g.beginPath();g.moveTo(b[0],b[1]+U*.1);g.lineTo(b[0],b[1]-U*.28);g.stroke();g.fillStyle='#ffd7b0';g.beginPath();g.arc(b[0],b[1]-U*.5,U*.15,0,TAU);g.fill()}
 function coinDraw(c,tm){const a=P(c.x,c.y,.5+.08*Math.sin(tm*4+c.t)),w=Math.abs(Math.cos(tm*3+c.t))*.2+.06;g.fillStyle=GOLD;g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(a[0],a[1],U*w,U*.2,0,0,TAU);g.fill();g.stroke()}
-function arrows(){for(const p of PADS){pr(p.x,p.y,1);if(PX>30&&PX<W-30&&PY>110&&PY<H-130)continue;const ang=Math.atan2(PY-AY,PX-AX),m=26,ex=clamp(AX+Math.cos(ang)*1000,m,W-m),ey=clamp(AY+Math.sin(ang)*1000,100,H-150);
+function arrows(){const tm_=H>W?125:70,bm_=H>W?H-215:H-45;for(const p of PADS){pr(p.x,p.y,1);if(PX>30&&PX<W-30&&PY>tm_&&PY<bm_)continue;const ang=Math.atan2(PY-AY,PX-AX),m=26,ex=clamp(AX+Math.cos(ang)*1000,m,W-m),ey=clamp(AY+Math.sin(ang)*1000,tm_,bm_);
   const d=Math.hypot(p.x-S.x,p.y-S.y);g.save();g.translate(ex,ey);g.rotate(Math.atan2(PY-ey,PX-ex));g.fillStyle=rgb(p.col,1.15);g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.moveTo(14,0);g.lineTo(-8,-10);g.lineTo(-4,0);g.lineTo(-8,10);g.closePath();g.fill();g.stroke();g.restore();
   g.font='700 italic 11px "Chakra Petch",system-ui';g.textAlign='center';g.fillStyle='#fff';g.fillText(p.id==='shop'?'$':p.name.split(' ')[0],ex,ey+24)}}
-function minimap(){if(state==='event'||state==='wait')return;const s=Math.max(3,Math.min(W,H)*.2/M),w=M*s,x0=W-w-8,y0=H>W?104:60;g.globalAlpha=.85;g.fillStyle='rgba(18,10,36,.8)';g.fillRect(x0-3,y0-3,w+6,w+6);
+function minimap(){if(state==='event'||state==='wait')return;const s=Math.max(3,Math.min(W,H)*.24/M),w=M*s,x0=10,y0=H-w-24;g.globalAlpha=.85;g.fillStyle='rgba(18,10,36,.8)';g.fillRect(x0-3,y0-3,w+6,w+6);
  for(let ty=0;ty<M;ty++)for(let tx=0;tx<M;tx++){const k=tk(tx,ty);if(k===0)continue;g.fillStyle=k===1?'#6b5fa0':(bldH(tx,ty)?'#4b3d86':'#6b5fa0');g.fillRect(x0+tx*s,y0+ty*s,s,s)}
  for(const p of PADS){g.fillStyle=rgb(p.col,1.2);g.fillRect(x0+p.x*s-s*1.2,y0+p.y*s-s*1.2,s*2.4,s*2.4)}
  g.fillStyle='#ff3b57';for(const d of drones)g.fillRect(x0+d.x*s-1,y0+d.y*s-1,3,3);g.fillStyle='#fff';g.beginPath();g.arc(x0+S.x*s,y0+S.y*s,Math.max(2.5,s*.9),0,TAU);g.fill();g.globalAlpha=1}
@@ -107,7 +107,7 @@ function render(tm){
  for(let d=dmin;d<=dmax;d++){while(li<L.length&&L[li][0]<d+1){const k=L[li++];pr(0,0,0);k[1]()}
   for(let tx=cx-R;tx<=cx+R;tx++){const ty=d-tx;if(ty<cy-R||ty>cy+R)continue;const h=bldH(tx,ty);if(!h)continue;pr(tx+.5,ty+.5,h);if(PX<-U*2||PX>W+U*2||PY<-U*2||PY>H+U*5)continue;drawBuilding(tx,ty,h)}}
  while(li<L.length)L[li++][1]();
- if(S.bail<=0){g.globalAlpha=.4;drawSkater();g.globalAlpha=1}
+ if(S.bail<=0){g.globalAlpha=.6;drawSkater();g.globalAlpha=1}
  if(state==='city')arrows();minimap();drawStick()}
 // HUD + loop
 function hud(){
