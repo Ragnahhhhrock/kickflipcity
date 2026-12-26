@@ -1,6 +1,12 @@
 {
   "name": "kickflipcity",
   "private": true,
-  "scripts": { "build": "node build.mjs" },
-  "devDependencies": { "esbuild": "^0.25.0" }
+  "scripts": {
+    "build": "node build.mjs",
+    "build:previews": "node build-previews.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
+  }
 }

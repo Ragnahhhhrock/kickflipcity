@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Kickflip City – 3D downhill style previews</title>
+<meta name="claude:search" content="An interactive 3D skateboarding preview: a skater rolls endlessly downhill past forests, cities, deserts, beaches and mountains with ramps, rails and chasms. Switch between seven art styles such as cel shaded, neon synthwave, pencil sketch and blueprint. Tap to jump, drag to steer. Also known as a downhill skater game style preview."><meta name="description" content="Style previews for the Kickflip City 3D endless downhill skater: cel shaded, laser neon, flat, black and white, pencil sketch, pixel and blueprint.">
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font:600 13px/1.2 system-ui,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;display:block;width:100vw;height:100%}
+#top{position:fixed;left:0;right:0;top:0;padding:env(safe-area-inset-top) 0 0;background:linear-gradient(#000a,#0000)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2px solid #fff8;background:#0008;color:#fff;border-radius:99px;padding:10px 14px;font:inherit;min-height:44px;backdrop-filter:blur(6px)}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+#hud{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;text-shadow:0 1px 4px #000}
+#hud b{display:block;font-size:11px;opacity:.75;letter-spacing:.08em;text-transform:uppercase}#hud span{font-size:18px}
+#pop{position:fixed;left:0;right:0;top:34%;text-align:center;font:900 30px system-ui;letter-spacing:.04em;text-shadow:0 2px 8px #000;pointer-events:none}
+#desc{position:fixed;left:0;right:0;top:calc(66px + env(safe-area-inset-top));text-align:center;font-size:12px;opacity:.9;text-shadow:0 1px 4px #000;pointer-events:none}
+#hint{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000b;padding:10px 16px;border-radius:12px;font-size:12px}
+body[data-style=sketch],body[data-style=bw]{color:#111}body[data-style=sketch] #hud,body[data-style=sketch] #desc,body[data-style=sketch] #pop{text-shadow:none}
+body[data-style=sketch] .chip:not(.on){color:#111;background:#fff9;border-color:#1118}
+body[data-style=sketch]::after,body[data-style=bw]::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(115deg,#000 0 1px,#0000 1px 5px)}
+body[data-style=bw]{color:#fff}body[data-style=bw]::after{opacity:.07;background:repeating-linear-gradient(0deg,#fff 0 1px,#0000 1px 3px)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="top"><div id="chips"></div></div><div id="desc"></div><div id="pop"></div>
+<div id="hud"><div><b>Zone</b><span id="zone"></span></div><div style="text-align:center"><b>Time</b><span id="clock"></span></div><div style="text-align:center"><b>Weather</b><span id="wx"></span></div><div style="text-align:right"><b>Score</b><span id="score">0</span></div></div>
+<div id="hint">Tap to jump · drag to steer · pick a style above</div>
+<script src="preview.js"></script>
+</body></html>
