@@ -42,12 +42,6 @@ export function groundY(s, lat) {
 // ---- features ----
 const cache = new Map();
 export const resetTrack = () => cache.clear();
-export const RT = { clock: 0 };
-export function moverPos(m, clock) {
-  if (m.t === 'car') return { s: m.s0 + (m.t0 == null ? 0 : m.vc * (clock - m.t0)), lat: m.lat + 0.3 * Math.sin(clock * 1.3 + m.s0), on: true };
-  if (m.t === 'barrel') return { s: m.s0, lat: m.A * Math.sin(m.w * clock + m.ph), on: true };
-  const ph = (clock + m.ph) % m.per; return { s: m.s0, lat: 0, on: ph < m.per * 0.5, warn: ph > m.per * 0.5 - 0.5 && ph <= m.per * 0.5 || ph > m.per - 0.4 };
-}
 export function feat(k) {
   let f = cache.get(k); if (f) return f;
   f = gen(k); cache.set(k, f);
@@ -58,10 +52,10 @@ export const arcY = (h, L, v, t) => h + (h / L) * v * t - 15 * t * t; // height 
 
 function gen(k) {
   const s0 = k * CH, r = rng(k * 7 + 3), tier = tierOf(s0), v = speedFor(s0);
-  const f = { k, s0, ramps: [], rails: [], obs: [], rings: [], mv: [], pads: [], chasm: null, gate: null, kind: 'empty' };
+  const f = { k, s0, ramps: [], rails: [], obs: [], rings: [], chasm: null, gate: null, kind: 'empty' };
   const gi = Math.floor((s0 + CH) / CP_LEN), gs = gi * CP_LEN;
   if (gi >= 1 && gs >= s0 && gs < s0 + CH) { f.gate = { s: gs, n: gi }; f.kind = 'gate'; return f; }
-  if (k < 1) return f;
+  if (k < 3) return f;
   const ring = (s, lat, y) => f.rings.push({ s, lat, y, got: false });
   const sign = () => (r() < 0.5 ? -1 : 1);
   if (k % 7 === 5) { f.kind = 'drop'; for (let i = 0; i < 5; i++) ring(s0 + 8 + i * 4, 0, 1.2); return f; }
@@ -72,20 +66,16 @@ function gen(k) {
     for (let i = 1; i <= 4; i++) { const t = 0.14 + i * 0.2; ring(s0 + 9 + t * v, 0, arcY(3.2, 6, v, t) + 1.0); }
     return f;
   }
-  const names = ['cones', 'hurdle', 'kicker', 'rail', 'wall', 'barrel', 'car', 'laser', 'rings', 'pads'];
-  const W = [[0.14, 0.1, 0.18, 0.12, 0, 0.12, 0.14, 0, 0.08, 0.12], [0.12, 0.08, 0.14, 0.12, 0.12, 0.12, 0.12, 0.08, 0.04, 0.06], [0.12, 0.06, 0.1, 0.12, 0.16, 0.12, 0.1, 0.14, 0.02, 0.06]][tier];
-  let x = r() * W.reduce((a, b) => a + b, 0), pi = 0; while (pi < 9 && x > W[pi]) { x -= W[pi]; pi++; }
+  const W = [[0.22, 0.2, 0.16, 0.26, 0.16, 0], [0.1, 0.18, 0.12, 0.2, 0.18, 0.22], [0.05, 0.2, 0.1, 0.15, 0.2, 0.3]][tier];
+  const names = ['rest', 'cones', 'hurdle', 'kicker', 'rail', 'wall'];
+  let x = r() * W.reduce((a, b) => a + b, 0), pi = 0; while (pi < 5 && x > W[pi]) { x -= W[pi]; pi++; }
   const p = names[pi]; f.kind = p;
-  if (p === 'rings') { const ph = r() * 6; for (let i = 0; i < 8; i++) ring(s0 + 5 + i * 3, 3 * Math.sin(ph + i * 0.8), 1.1); }
-  if (p === 'pads') { const l0 = (r() - 0.5) * 4; for (let i = 0; i < 2; i++) { const l = l0 * (i ? -1 : 1); f.pads.push({ s: s0 + 8 + i * 9, lat: l, got: false }); for (let q = 1; q <= 3; q++) ring(s0 + 8 + i * 9 + q * 2.2, l, 1.1); } }
+  if (p === 'rest') { const ph = r() * 6; for (let i = 0; i < 7; i++) ring(s0 + 6 + i * 3.4, 2.6 * Math.sin(ph + i * 0.7), 1.1); }
   if (p === 'cones') { let sg = sign(); const n = 3; for (let i = 0; i < n; i++) { f.obs.push({ t: 'cone', s0: s0 + 8 + i * 8, s1: s0 + 8.8 + i * 8, l0: sg * 2.2 - 0.4, l1: sg * 2.2 + 0.4, h: 1.0 }); sg = -sg; } }
   if (p === 'hurdle') { f.obs.push({ t: 'barrier', s0: s0 + 20, s1: s0 + 21, l0: -HW, l1: HW, h: 0.6 }); ring(s0 + 20.5, 0, 1.9); ring(s0 + 16.5, 0, 1.2); }
   if (p === 'kicker') { const lat = (r() - 0.5) * 4, h = 1.8 + r() * 0.4; f.ramps.push({ s0: s0 + 10, s1: s0 + 15, lat, w: 2.3, h }); for (let i = 1; i <= 3; i++) { const t = 0.12 + i * 0.12; ring(s0 + 15 + t * v, lat, arcY(h, 5, v, t) + 1.0); } if (tier) f.obs.push({ t: 'crate', s0: s0 + 20, s1: s0 + 21.6, l0: -lat * 0.8 - 0.8, l1: -lat * 0.8 + 0.8, h: 1.5 }); }
   if (p === 'rail') { const lat = sign() * 2.2; f.rails.push({ s0: s0 + 8, s1: s0 + 26, lat, h: 0.8 }); for (let i = 0; i < 3; i++) ring(s0 + 11 + i * 5, lat, 1.9); if (tier) f.obs.push({ t: 'crate', s0: s0 + 17, s1: s0 + 18.6, l0: -lat - 0.8, l1: -lat + 0.8, h: 1.5 }); }
   if (p === 'wall') { const gc = (r() - 0.5) * 5; f.obs.push({ t: 'wall', s0: s0 + 21, s1: s0 + 22.2, l0: -HW, l1: gc - 1.5, h: 2.2 }, { t: 'wall', s0: s0 + 21, s1: s0 + 22.2, l0: gc + 1.5, l1: HW, h: 2.2 }); f.obs.forEach((o) => { if (o.l1 - o.l0 < 0.2) o.l1 = o.l0 + 0.2; }); ring(s0 + 21.6, gc, 1.1); }
-  if (p === 'barrel') { const n = 2 + tier; for (let i = 0; i < n; i++) f.mv.push({ t: 'barrel', s0: s0 + 9 + i * 6.5, ph: r() * 6, A: 3.4, w: 2.2 + 0.35 * tier, nm: false }); }
-  if (p === 'car') { const l1 = sign() * 2.3; f.mv.push({ t: 'car', s0: s0 + 14, lat: l1, vc: 0.55 * v, t0: null, nm: false }); if (tier) f.mv.push({ t: 'car', s0: s0 + 24, lat: -l1 * 0.6, vc: 0.5 * v, t0: null, nm: false }); }
-  if (p === 'laser') { const n = tier >= 2 ? 2 : 1; for (let i = 0; i < n; i++) f.mv.push({ t: 'laser', s0: s0 + 12 + i * 9, ph: r() * 3, per: 2.6 - 0.2 * tier, nm: false }); }
   return f;
 }
 
@@ -110,29 +100,5 @@ export function hitTest(s, lat, y) {
     for (const rl of f.rails) if (s >= rl.s0 - 0.3 && s <= rl.s1 && Math.abs(lat - rl.lat) < 0.55 && y < base + rl.h - 0.45) return rl;
   }
   return null;
-}
-export function hitMover(s, lat, y) {
-  const k = Math.floor(s / CH), base = cy(s);
-  for (let kk = k - 4; kk <= k + 3; kk++) {
-    if (kk < 0) continue; const f = feat(kk);
-    for (const m of f.mv) {
-      const q = moverPos(m, RT.clock);
-      if (m.t === 'car') { if (Math.abs(s - q.s) < 2.0 && Math.abs(lat - q.lat) < 1.35 && y < base + 1.1) return m; }
-      else if (m.t === 'barrel') { if (Math.abs(s - q.s) < 0.95 && Math.abs(lat - q.lat) < 1.0 && y < base + 0.95) return m; }
-      else if (q.on && Math.abs(s - q.s) < 0.6 && y < base + 0.6) return m;
-    }
-  }
-  return null;
-}
-// close calls: returns number of newly counted near misses this step
-export function nearMiss(s, lat, y) {
-  let n = 0; const k = Math.floor(s / CH), base = cy(s);
-  if (y > base + 0.8) return 0;
-  for (let kk = k - 4; kk <= k + 3; kk++) {
-    if (kk < 0) continue; const f = feat(kk);
-    for (const o of f.obs) { if (o.nm || o.t === 'barrier' || s < o.s0 || s > o.s1 + 0.6) continue; const gap = lat < o.l0 ? o.l0 - lat : lat > o.l1 ? lat - o.l1 : 0; if (gap > 0.45 && gap < 1.35) { o.nm = true; n++; } }
-    for (const m of f.mv) { if (m.nm || m.t === 'laser') continue; const q = moverPos(m, RT.clock), half = m.t === 'car' ? 0.9 : 0.55, ls = m.t === 'car' ? 2.0 : 0.95; if (Math.abs(s - q.s) < ls) { const gap = Math.abs(lat - q.lat) - half; if (gap > 0.45 && gap < 1.45) { m.nm = true; n++; } } }
-  }
-  return n;
 }
 export function chasmAt(s) { const k = Math.floor(s / CH); for (let kk = k - 1; kk <= k + 1; kk++) { if (kk < 0) continue; const f = feat(kk); if (f.chasm && s > f.chasm[0] - 12 && s < f.chasm[1]) return f; } return null; }

@@ -45,7 +45,5 @@ export function sfx(name) {
   else if (name === 'check') [0, 4, 7, 12].forEach((n, i) => note(t + i * 0.08, hz(n + 12), 0.25, 'square', 0.08));
   else if (name === 'tick') note(t, 1200, 0.05, 'square', 0.05);
   else if (name === 'over') [12, 7, 3, 0].forEach((n, i) => note(t + i * 0.15, hz(n), 0.3, 'sawtooth', 0.1));
-  else if (name === 'boost') { note(t, 150, 0.35, 'sawtooth', 0.12, 900); note(t + 0.05, 300, 0.3, 'square', 0.06, 1400); }
-  else if (name === 'near') { note(t, 1500, 0.07, 'square', 0.07, 2400); note(t + 0.05, 2000, 0.1, 'triangle', 0.07); }
   else if (name === 'grind') note(t, 700, 0.08, 'sawtooth', 0.06, 1400);
 }
