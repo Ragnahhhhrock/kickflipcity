@@ -1,10 +1,10 @@
 # Kickflip City
 
-Mobile-first 3D neon downhill skateboarding game for the browser (Three.js). An endless winding road rolls downhill through five zones (forest, city, desert, beach, mountains) with ramps, rails, chasms, drops and obstacles. Race the clock to each checkpoint to extend your time; difficulty climbs from beginner to medium to hard. Day/night cycle and weather change as you ride.
+Mobile-first open-city isometric skateboarding game (canvas 2D, no dependencies), inspired by 720°. Roam the city, enter four skate parks (slalom, downhill, jump, half-pipe), win medals, shop for gear and outrun patrol drones.
 
-- Source: `game3d/` (ES modules). Bundle with `npm i && npm run build` into `public/game.js` (committed).
-- Style previews of the other directions we considered: `/previews/` (`previews-src/`, `npm run build:previews`).
-- Design system: see `STYLE.md`.
+- **Steering:** tilt the phone (the tilt acts as a thumb stick: direction and strength), or drag the left side of the screen. Buttons for KICK and JUMP.
+- Source in `src/`, bundle with `npm i && npm run build` into `public/game.js` (committed).
+- The 3D neon downhill experiment is kept in `game3d/` (`npm run build:neon`, not deployed) and its style previews in `previews-src/` (`npm run build:previews`).
 - Deployed to https://www.kickflipcity.com via Cloudflare Workers static assets (`wrangler.jsonc`).
 
 [![Part of 30 Products 30 Days](https://img.shields.io/badge/Part%20of-30%20Products%2030%20Days-ff4fb0)](https://30products30days.com)

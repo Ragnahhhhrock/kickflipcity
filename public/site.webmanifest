@@ -1,13 +1,13 @@
 {
   "name": "Kickflip City",
   "short_name": "Kickflip City",
-  "description": "Endless 3D neon downhill skateboarding. Grind rails, jump chasms and beat the clock.",
+  "description": "An endless isometric skating game. Jump ramps, grind rails and dodge obstacles.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
   "orientation": "portrait",
-  "background_color": "#07010f",
-  "theme_color": "#07010f",
+  "background_color": "#1b1033",
+  "theme_color": "#1b1033",
   "icons": [
     {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
