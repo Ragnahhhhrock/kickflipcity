@@ -1,10 +1,12 @@
 # Kickflip City
 
-Mobile-first open-city isometric skateboarding game (canvas 2D, no dependencies), inspired by 720°. Roam the city, enter four skate parks (slalom, downhill, jump, half-pipe), win medals, shop for gear and outrun patrol drones.
+Mobile-first isometric skateboarding game: six spots (pools, bowls, a snake run, a plaza and a beach park) and nothing else to do but skate them. Canvas 2D, no runtime dependencies.
 
-- **Steering:** tilt the phone (the tilt acts as a thumb stick: direction and strength), or drag the left side of the screen. Buttons for KICK and JUMP.
-- Source in `src/`, bundle with `npm i && npm run build` into `public/game.js` (committed).
-- The 3D neon downhill experiment is kept in `game3d/` (`npm run build:neon`, not deployed) and its style previews in `previews-src/` (`npm run build:previews`).
+- **Steer:** tilt the phone, or drag anywhere. Arrow keys on desktop.
+- **Jump** (Space): ollie, or bigger air when pressed on a wall. **Trick** (X): tap in the air to flip, hold to grab, hold at the lip to grind.
+- Source in `src/`; `npm i && npm run build` bundles it into `public/game.js` (committed). Spots are data in `src/04-spots.js`. Look and feel is in `STYLE.md`.
 - Deployed to https://www.kickflipcity.com via Cloudflare Workers static assets (`wrangler.jsonc`).
 
-[![Part of 30 Products 30 Days](https://img.shields.io/badge/Part%20of-30%20Products%2030%20Days-ff4fb0)](https://30products30days.com)
+Earlier versions: the 720-style isometric city is at commit `c76937e`; the 3D neon downhill is in `game3d/` (`npm run build:neon`, not deployed).
+
+[![Part of 30 Products 30 Days](https://img.shields.io/badge/Part%20of-30%20Products%2030%20Days-e8705a)](https://30products30days.com)

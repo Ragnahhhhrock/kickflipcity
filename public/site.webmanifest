@@ -1,13 +1,13 @@
 {
   "name": "Kickflip City",
   "short_name": "Kickflip City",
-  "description": "An endless isometric skating game. Jump ramps, grind rails and dodge obstacles.",
+  "description": "Skate pools, bowls and parks. Tilt to steer.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
-  "orientation": "portrait",
-  "background_color": "#1b1033",
-  "theme_color": "#1b1033",
+  "orientation": "any",
+  "background_color": "#a9cf9a",
+  "theme_color": "#a9cf9a",
   "icons": [
     {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},

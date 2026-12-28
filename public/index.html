@@ -5,83 +5,87 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1b1033">
+<meta name="theme-color" content="#a9cf9a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="canonical" href="https://www.kickflipcity.com/">
-<meta name="description" content="Kickflip City is a free mobile-first isometric skateboarding game. Roam an open city, enter four skate parks, win medals, spin big airs and outrun patrol drones.">
+<meta name="description" content="Drop into pools, bowls and skate parks. A free, simple isometric skateboarding game that plays in your phone browser. Tilt to steer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kickflip City">
-<meta property="og:title" content="Kickflip City: free open-city isometric skating game">
-<meta property="og:description" content="Open city. Four skate parks. Big spins. Plays in your phone browser.">
+<meta property="og:title" content="Kickflip City: skate pools, bowls and parks">
+<meta property="og:description" content="Six spots. Pools, bowls and parks. Just skate.">
 <meta property="og:url" content="https://www.kickflipcity.com/">
 <meta property="og:image" content="https://www.kickflipcity.com/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kickflip City logo on a neon purple isometric grid">
+<meta property="og:image:alt" content="A skater in an isometric empty pool, in flat pastel colours">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Kickflip City: free open-city isometric skating game">
-<meta name="twitter:description" content="Open city. Four skate parks. Big spins. Plays in your phone browser.">
+<meta name="twitter:title" content="Kickflip City: skate pools, bowls and parks">
+<meta name="twitter:description" content="Six spots. Pools, bowls and parks. Just skate.">
 <meta name="twitter:image" content="https://www.kickflipcity.com/og-image.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"A mobile-first endless downhill skateboarding game: steep drops, chasm jumps and tight twists on timber and concrete.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Kickflip City","url":"https://www.kickflipcity.com/"},{"@type":"VideoGame","name":"Kickflip City","url":"https://www.kickflipcity.com/","description":"Drop into pools, bowls and skate parks. A free, simple isometric skateboarding game that plays in your phone browser. Tilt to steer.","genre":"Sports","gamePlatform":"Web browser","playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Any","image":"https://www.kickflipcity.com/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&display=swap">
-<title>Kickflip City</title>
+<title>Kickflip City: skate pools, bowls and parks</title>
 <!-- Google tag (GA4). Google tag gateway on Cloudflare serves this first-party once enabled on the zone. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4G1TRGLJBY"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-4G1TRGLJBY');</script>
 
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--ink:#120a24;--panel:#2a1a4d;--pink:#ff4fb0;--cyan:#3fe0ff;--gold:#ffd23f;--green:#7dff9a;--disp:"Chakra Petch",system-ui,sans-serif;--sh:4px 4px 0 var(--ink)}
-html,body{margin:0;height:100%;overflow:hidden;background:#1b1033;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#game{display:block;position:fixed;inset:0;width:100%;height:100%}
-#hudwrap{position:fixed;inset:0;pointer-events:none;z-index:5}
-#hud{padding:calc(env(safe-area-inset-top) + 8px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
-#sc{font:700 italic 32px var(--disp);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-#sub2{font:700 italic 13px var(--disp);color:var(--gold);text-shadow:2px 2px 0 var(--ink);white-space:nowrap}
-#clkw{flex:1;text-align:center}
-#clk{display:inline-block;min-width:70px;font:700 italic 40px var(--disp);color:var(--cyan);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-#clk.low{color:#ff4a6a;animation:bl .5s infinite alternate}@keyframes bl{to{transform:scale(1.12)}}
-#muteBtn{pointer-events:auto;font-size:18px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:44px;height:44px;box-shadow:var(--sh)}
-#tiltBtn{pointer-events:auto;font-size:20px;background:var(--panel);color:#fff;border:3px solid var(--ink);border-radius:14px;width:44px;height:44px;box-shadow:var(--sh)}
-#pauseBtn{pointer-events:auto;font:700 16px var(--disp);background:var(--cyan);color:var(--ink);border:3px solid var(--ink);border-radius:14px;width:44px;height:44px;box-shadow:var(--sh)}
-#pop{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 italic 34px var(--disp);color:var(--gold);text-shadow:3px 3px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);opacity:0}
-#pop.go{animation:pp 1.3s ease-out}@keyframes pp{0%{opacity:1;transform:scale(.6)}12%{opacity:1;transform:scale(1.15)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
-#ctl{position:fixed;inset:0;z-index:4;touch-action:none}
-.cb{position:absolute;border-radius:50%;border:3px solid var(--ink);box-shadow:var(--sh);font:700 italic 24px var(--disp);color:var(--ink);display:flex;align-items:center;justify-content:center;touch-action:none}
-.cb.on{transform:translate(4px,4px);box-shadow:none}
-#bK{width:92px;height:92px;right:calc(env(safe-area-inset-right) + 150px);bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--cyan);font-size:20px}
-#bJ{width:122px;height:122px;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 30px);background:var(--pink)}
-#ov{position:fixed;inset:0;z-index:10;display:none;background:rgba(27,16,51,.93);overflow-y:auto;touch-action:pan-y;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 20px)}
-#ov.show{display:block}
-.panel{max-width:480px;margin:0 auto}
-h1{font:700 italic 52px/1 var(--disp);margin:22px 0 6px;text-align:center;color:var(--pink);text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-.sub{text-align:center;color:#cfc6ff;margin-bottom:18px}
-.big{font:700 italic 56px var(--disp);text-align:center;color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
-.best{text-align:center;font:700 italic 18px var(--disp);color:var(--gold);margin-top:14px}
-.btn{display:block;width:100%;padding:14px;margin:12px 0;border-radius:14px;border:3px solid var(--ink);box-shadow:var(--sh);background:var(--pink);color:var(--ink);font:700 italic 24px var(--disp);min-height:60px}
-.btn.alt{background:var(--panel);color:#fff;box-shadow:var(--sh),0 0 0 2px var(--cyan)}
-.btn:active{transform:translate(4px,4px);box-shadow:none}
-.how{background:var(--panel);border:3px solid var(--ink);box-shadow:var(--sh);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.6;color:#e6e0ff}
-.how b{color:var(--gold)}
-.links{text-align:center;margin-top:16px}
-.badge{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:4px;padding:0 14px;border:3px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);background:var(--gold);color:var(--ink);font:700 italic 13px var(--disp);text-decoration:none}
-.badge.coffee{background:var(--pink)}
-.ms{margin:8px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px}.ms.dn{opacity:.6}.rw{color:var(--gold);font-weight:700;font-style:italic;white-space:nowrap}
-.bar{flex:0 0 100%;height:8px;border:2px solid var(--ink);border-radius:6px;background:#120a24;overflow:hidden}.bar i{display:block;height:100%;background:var(--cyan)}.ms.dn .bar i{background:var(--green)}
-.it{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:6px 0;padding:6px 10px;border:3px solid var(--ink);border-radius:12px;background:#3a2468;color:#fff;font:700 italic 16px var(--disp);text-align:left}.it.on{box-shadow:0 0 0 2px var(--green)}.it i{width:28px;height:28px;border-radius:8px;border:3px solid var(--ink);flex:none}.it span{flex:1}.it em{font-style:italic;color:var(--gold);font-size:13px}
-@media (max-height:520px){h1{font-size:34px;margin:6px 0 2px}.sub{margin-bottom:6px}.btn{min-height:48px;padding:8px;margin:8px 0;font-size:20px}.how{font-size:12px;line-height:1.4}.big{font-size:40px}.links{margin-top:8px}.panel{max-width:560px}}
+:root{--paper:#fff8ea;--ink:#2d3142;--accent:#e8705a;--ground:#a9cf9a;--soft:#ece6dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:500 16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ctl{position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:var(--ink);background:var(--paper);border:0;border-radius:14px;min-height:48px;padding:10px 20px;font-weight:700;cursor:pointer}
+button:active{transform:translateY(2px)}button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+.bar{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:560px;margin:0 auto;display:flex;gap:8px}
+.bar button{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;flex:none}
+.score{flex:1;height:44px;border-radius:14px;background:var(--paper);display:grid;place-content:center;text-align:center;line-height:1.15;min-width:0;white-space:nowrap}
+#line{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}#sub{font-size:12px;font-weight:600;opacity:.75}
+#toast{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 56px);left:50%;translate:-50%;background:var(--ink);color:var(--paper);border-radius:12px;padding:7px 14px;font-size:15px;font-weight:700;white-space:nowrap;opacity:0;transition:opacity .2s}#toast.show{opacity:1}
+.act{position:absolute;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 8px);border-radius:50%!important;padding:0!important;font-weight:800!important;touch-action:none;box-shadow:0 4px 0 rgba(45,49,66,.22)}
+.act.on{transform:translateY(4px);box-shadow:none}
+#bJ{right:max(18px,env(safe-area-inset-right));width:96px;height:96px;background:var(--accent);color:#2d1a17;font-size:18px}
+#bT{right:calc(max(18px,env(safe-area-inset-right)) + 108px);width:80px;height:80px;font-size:16px}
+#nub{position:fixed;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;background:rgba(255,248,234,.45);pointer-events:none}#nub i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:var(--paper)}
+#hint{position:absolute;left:12px;right:12px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 124px);max-width:380px;margin:0 auto;text-align:left;font-size:14px;font-weight:600;border-radius:18px;padding:14px 16px}#hint span{display:block;margin-top:6px;opacity:.75}
+#ui{position:fixed;inset:0;background:var(--ground);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom))}
+#card{background:var(--paper);border-radius:26px;width:min(100%,440px);padding:20px 16px;text-align:center}
+h1{margin:0;font-size:38px;line-height:1;font-weight:800;letter-spacing:-.02em}#card p{margin:8px 0 14px}
+#spots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spot{display:flex;flex-direction:column;padding:0 0 9px;background:var(--soft);overflow:hidden;line-height:1.25;font-size:15px}.spot canvas{display:block;width:100%;height:auto;margin-bottom:7px}.spot b,.spot small{display:block;padding:0 6px}.spot small{font-size:12px;font-weight:600;opacity:.75}
+#tiltT{width:100%;margin-top:12px;background:var(--soft)}#tnote{font-size:13px;font-weight:600}
+.links{margin-top:10px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}.links a{color:inherit;padding:8px 0}
+@media(min-width:700px){#card{width:680px}#spots{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 <script defer src="https://sea.marcusholmes.me/s.js" data-t="hmeev4t4"></script>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hudwrap"><div id="hud"><div><div id="sc">0</div><div id="sub2"></div></div><div id="clkw"><div id="clk"></div></div><div style="display:flex;gap:6px"><button id="muteBtn" aria-label="Sound">🔊</button><button id="tiltBtn" aria-label="Recenter tilt" style="display:none">⌖</button><button id="pauseBtn" aria-label="Pause">❚❚</button></div></div><div id="pop"></div></div>
-<div id="ctl"><div class="cb" id="bK">KICK</div><div class="cb" id="bJ">JUMP</div></div>
-<div id="ov"></div>
-<script src="/game.js" defer></script>
+<canvas id="game" aria-label="Skateboarding game"></canvas>
+<div id="ctl" hidden></div>
+<div id="nub" hidden><i></i></div>
+<div id="hud" hidden>
+ <div class="bar">
+  <button id="menuBtn" aria-label="All spots"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect width="8" height="8" rx="2"/><rect x="12" width="8" height="8" rx="2"/><rect y="12" width="8" height="8" rx="2"/><rect x="12" y="12" width="8" height="8" rx="2"/></svg></button>
+  <div class="score"><div id="line"></div><div id="sub"></div></div>
+  <button id="tiltBtn" aria-label="Centre the tilt" hidden><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="6"/><path d="M11 1v5M11 16v5M1 11h5M16 11h5"/></svg></button>
+  <button id="muteBtn" aria-label="Mute"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 8v6h4l5 4V4L7 8z" fill="currentColor" stroke-linejoin="round"/><path d="M16 8q2 3 0 6"/><path id="mx" d="M2 2l18 18" stroke="#e8705a"/></svg></button>
+ </div>
+ <div id="toast" role="status"></div>
+ <button id="hint" hidden>Tilt your phone, or drag, to steer. Ride up the walls and you will drop back in.<br><b>Jump</b> on a wall for bigger air. In the air, steer left or right to spin.<br><b>Trick</b>: tap in the air to flip, hold to grab. Hold it at the lip to grind.<span>Tap to close</span></button>
+ <button id="bT" class="act">Trick</button><button id="bJ" class="act">Jump</button>
+</div>
+<div id="ui"><main id="card">
+ <h1>Kickflip City</h1><p>Pick a spot and skate it.</p>
+ <div id="spots"></div>
+ <button id="tiltT"></button><div id="tnote" role="status"></div>
+ <div class="links"><a href="https://30products30days.com" target="_blank" rel="noopener">Part of 30 Products 30 Days</a><a href="https://buy.stripe.com/28E28jfGF1lH4gUdGYaAw0h" target="_blank" rel="noopener">Buy me a coffee</a><a href="/privacy">Privacy</a></div>
+</main></div>
+<noscript>Kickflip City needs JavaScript to run.</noscript>
+<script src="/game.js"></script>
 </body>
 </html>
