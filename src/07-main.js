@@ -5,8 +5,8 @@ function toast(t){toastEl.textContent=t;toastEl.classList.add('show');toastT=1.3
 function bankLine(){if(line.pts>0){const v=line.pts*line.n;if(v>(best[spot.id]||0)){best[spot.id]=v;store.set('kfc-best',best);toast('Best line '+fmt(v));SFX.best()}track('line',{spot:spot.id,score:v})}line.pts=line.n=0}
 const SOLID={person:.45,lamp:.35,bench:.9,bench2:.9,lounger:.8,umbrella:.4,ball:.4};
 function openSpot(s){spot=s;s.solid=s.props.filter(p=>SOLID[p[0]]).map(p=>[p[1],p[2],SOLID[p[0]]]);s.lines=(s.rails||[]).concat((s.boxes||[]).filter(b=>[C.coral,C.teal,C.yellow].includes(b[6])).flatMap(b=>{const z=b[4]+b[5];return b[2]-b[0]>b[3]-b[1]?[[b[0],b[1],z,b[2],b[1],z],[b[0],b[3],z,b[2],b[3],z]]:[[b[0],b[1],z,b[0],b[3],z],[b[2],b[1],z,b[2],b[3],z]]}));bake();spawn();releaseInput()}
-function start(i){audioInit();openSpot(SPOTS[i]);state='skate';ui.hidden=true;hud.hidden=false;ctl.hidden=nub.hidden=false;toast(spot.name);hintT=5.5;$('hint').classList.add('show');store.set('kfc-last',i);musicGo();track('spot_start',{spot:spot.id})}
-function menu(){$('pause').hidden=true;if(spot)bankLine();state='menu';musicStop();releaseInput();rollSound(0);ui.hidden=false;hud.hidden=true;ctl.hidden=nub.hidden=true;document.querySelectorAll('.spot').forEach((b,i)=>{const v=best[SPOTS[i].id];b.querySelector('small').textContent=v?'Best '+fmt(v):SPOTS[i].note})}
+function start(i){audioInit();openSpot(SPOTS[i]);state='skate';ui.hidden=true;hud.hidden=false;ctl.hidden=false;toast(spot.name);hintT=5.5;$('hint').classList.add('show');store.set('kfc-last',i);musicGo();track('spot_start',{spot:spot.id})}
+function menu(){$('pause').hidden=true;if(spot)bankLine();state='menu';musicStop();releaseInput();rollSound(0);ui.hidden=false;hud.hidden=true;ctl.hidden=true;document.querySelectorAll('.spot').forEach((b,i)=>{const v=best[SPOTS[i].id];b.querySelector('small').textContent=v?'Best '+fmt(v):SPOTS[i].note})}
 // pause freezes the run and the music; leaving the page pauses too
 function pause(){if(state!=='skate')return;state='paused';releaseInput();rollSound(0);musicStop();$('pTitle').textContent=spot.name;$('pause').hidden=false;$('resume').focus({preventScroll:true})}
 function resume(){if(state!=='paused')return;$('pause').hidden=true;releaseInput();state='skate';audioInit();musicGo()}
@@ -17,7 +17,7 @@ addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='Escape'||e.code==='KeyP'
 const mBtns=[$('musicT'),$('musicP')],musicUI=()=>{for(const b of mBtns)b.textContent='Music: '+(musicOn?'on':'off')};for(const b of mBtns)b.onclick=()=>{musicOn=!musicOn;store.set('kfc-music',musicOn?1:0);musicUI()};musicUI();
 const muteUI=()=>{$('muteBtn').setAttribute('aria-pressed',muted);$('mx').style.display=muted?'':'none'};$('muteBtn').onclick=()=>{muted=!muted;store.set('kfc-mute',muted?1:0);muteUI();muted?musicStop():musicGo()};
 function tick(dt){ // fixed physics steps
- readInput();acc+=dt;let n=0;while(acc>=STEP&&n++<16){acc-=STEP;trickInput(STEP);IN.trick=IN.trickUp=false;step(STEP)}
+ readInput(dt);acc+=dt;let n=0;while(acc>=STEP&&n++<16){acc-=STEP;trickInput(STEP);IN.trick=IN.trickUp=false;step(STEP)}
  animate(dt);
  if(IN.jump&&S.mode==='air'&&S.air>.35)IN.jump=S.vz<-1; // a late tap still counts on landing
  if(S.mode==='ground'&&line.n){line.t-=dt;if(line.t<=0)bankLine()}

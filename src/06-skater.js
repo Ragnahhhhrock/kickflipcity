@@ -1,11 +1,10 @@
 // Skater physics: a point mass that rides the surface, flies off lips and drops back in.
 const G=13,VMAX=10.8,vmax=()=>spot.vmax||VMAX,STEP=1/240;
-const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,held:0,prep:0,bail:0,rail:null,gt:0,cool:0,z0:0,peak:0,inv:0,done:[]};
+const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,held:0,prep:0,bail:0,rail:null,gt:0,cool:0,z0:0,peak:0,inv:0,done:[],kgap:0,push:0,armed:false};
 const line={pts:0,n:0,t:0};
 const speed=()=>Math.hypot(S.vx,S.vy,S.vz);
 function normal(){const[a,b]=grad(S.x,S.y),l=Math.hypot(a,b,1);return[-a/l,-b/l,1/l]}
 function spawn(){const[x,y,h]=spot.start;Object.assign(S,{x,y,z:ground(x,y),vx:Math.cos(h)*3,vy:Math.sin(h)*3,vz:0,h,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,prep:0,bail:0,rail:null,cool:0,inv:.5,done:[]});line.pts=line.n=0;camX=camY=null;resetAnim()}
-const stickWorld=()=>{let a=IN.sx,b=IN.sy/KY;const x=(a+b)/2,y=(b-a)/2,l=Math.hypot(x,y)||1;return[x/l,y/l]};
 function addTrick(name,pts){line.pts+=pts;line.n++;line.t=2.4;toast(name)}
 function wipeout(){if(S.bail>0)return;S.bail=1.15;S.mode='ground';S.vx=S.vy=S.vz=0;S.z=ground(S.x,S.y);S.flip=S.grab=S.rail=null;S.done=[];S.spin=0;line.pts=line.n=0;toast('Slam!');SFX.bail()}
 function takeOff(){S.mode='air';S.air=0;S.spin=0;S.z0=S.peak=S.z;S.flip=S.grab=null;S.done=[];S.prep=0;S.rail=null}
@@ -32,10 +31,13 @@ function land(z){
  const vh=Math.hypot(S.vx,S.vy);if(vh>1&&S.air>.3){let e=angDiff(S.h,Math.atan2(S.vy,S.vx));if(Math.abs(e)>Math.PI/2)e-=Math.sign(e)*Math.PI;if(Math.abs(e)>1){wipeout();return}}
  if(c<.9&&s2>.5){const k=Math.min(s*.96,vmax()*1.1)/s2;if(k>1&&k<1.6){S.vx*=k;S.vy*=k;S.vz*=k}}
  finishAir();S.mode='ground';if(n0<-2)SFX.land();dust(4)}
-function trickInput(dt){
- if(S.mode!=='air'){S.held=0;return}
- if(IN.trickHeld){S.held+=dt;if(S.held>.17&&!S.grab&&!S.flip&&S.air>.08){const a=Math.abs(IN.sx)>Math.abs(IN.sy);S.grab={t:0,name:IN.mag<.35?'Indy':a?(IN.sx<0?'Melon':'Stalefish'):(IN.sy<0?'Nosegrab':'Method')}}if(S.grab)S.grab.t+=dt}
- if(IN.trickUp){if(S.grab){S.done.push([S.grab.name,100+S.grab.t*350]);S.grab=null}else if(!S.flip&&S.held<=.17){const a=Math.abs(IN.sx)>Math.abs(IN.sy);const[n,p,r,y]=IN.mag<.35?['Kickflip',200,1,0]:a?(IN.sx<0?['Heelflip',220,-1,0]:['Pop shuvit',180,0,1]):(IN.sy<0?['360 flip',420,1,2]:['Varial flip',300,1,1]);S.flip={t:0,n,p,r,y};SFX.flip()}S.held=0}
+const PUMP=3.4,KICKV=2.3,KICKGAP=.5; // speed added per kick, and the shortest time between kicks while the button is held
+function kick(){S.kgap=KICKGAP;S.push=.2;AN.kick=0;SFX.push()}
+function trickInput(dt){ // the Kick button: pushes on the ground, flips and grabs in the air, grinds at the lip
+ S.kgap=Math.max(0,S.kgap-dt);if(IN.trick)S.armed=S.mode==='air';
+ if(S.mode!=='air'){S.held=0;if((IN.trick||IN.trickHeld)&&S.kgap<=0&&S.mode==='ground'&&S.bail<=0&&S.up[2]>.93)kick();return}
+ if(IN.trickHeld){S.held+=dt;if(S.held>.17&&!S.grab&&!S.flip&&S.air>.08)S.grab={t:0,name:IN.turn<-.3?'Melon':IN.turn>.3?'Stalefish':S.z-S.z0>1.3?'Method':'Indy'};if(S.grab)S.grab.t+=dt}
+ if(IN.trickUp){if(S.grab){S.done.push([S.grab.name,100+S.grab.t*350]);S.grab=null}else if(!S.flip&&S.armed&&S.held<=.17){const again=S.done.length>0,[n,p,r,y]=IN.turn<-.3?['Heelflip',220,-1,0]:IN.turn>.3?['Pop shuvit',180,0,1]:again?['360 flip',420,1,2]:['Kickflip',200,1,0];S.flip={t:0,n,p,r,y};SFX.flip()}S.held=0}
  if(S.flip){S.flip.t+=dt/.36;if(S.flip.t>=1){S.done.push([S.flip.n,S.flip.p]);S.flip=null}}}
 function step(dt){
  S.cool=Math.max(0,S.cool-dt);S.prep=Math.max(0,S.prep-dt);S.inv=Math.max(0,S.inv-dt);
@@ -47,14 +49,13 @@ function step(dt){
   if(IN.jump){IN.jump=false;endGrind(true)}else if(r.cop?(!IN.trickHeld&&S.gt>.15||r.s<2.5||S.gt>4):(r.t<=0&&r.dir<0||r.t>=r.L&&r.dir>0))endGrind(false);return}
  if(tryRail())return;
  if(S.mode==='ground'){
-  const n=normal(),[wx,wy]=stickWorld();S.vz-=G*dt;let k=S.vx*n[0]+S.vy*n[1]+S.vz*n[2];S.vx-=k*n[0];S.vy-=k*n[1];S.vz-=k*n[2];
+  const n=normal();S.vz-=G*dt;let k=S.vx*n[0]+S.vy*n[1]+S.vz*n[2];S.vx-=k*n[0];S.vy-=k*n[1];S.vz-=k*n[2];
   let s=speed();
-  if(IN.mag>0){let q=wx*n[0]+wy*n[1],tx=wx-q*n[0],ty=wy-q*n[1],tz=-q*n[2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
-   if(s<.8){const a=5*IN.mag*dt;S.vx+=tx*a;S.vy+=ty*a;S.vz+=tz*a}
-   else{const fx=S.vx/s,fy=S.vy/s,fz=S.vz/s,c=tx*fx+ty*fy+tz*fz,t=3.4*IN.mag*s*dt;S.vx+=(tx-c*fx)*t;S.vy+=(ty-c*fy)*t;S.vz+=(tz-c*fz)*t;
-    let ns=s;if(c>0)ns+=c*IN.mag*7*Math.max(0,1-s/vmax())*dt;else if(n[2]>.96)ns-=-c*IN.mag*5*dt;if(n[2]<.97)ns+=2.2*IN.mag*Math.max(0,1-s/vmax())*dt;
-    const f=ns/(speed()||1);S.vx*=f;S.vy*=f;S.vz*=f}}
-  else if(n[2]<.95&&s>1&&s<6.5){const f=1+.5*dt/s;S.vx*=f;S.vy*=f;S.vz*=f} // a little free pump keeps you rolling
+  if(IN.turn){ // pivot: turn the direction of travel around the surface normal, or the board itself when stopped
+   if(s<.5)S.h+=IN.turn*3.6*dt;
+   else{const a=IN.turn*lerp(3.7,2.7,clamp((s-3)/6,0,1))*dt,c=Math.cos(a),d=Math.sin(a),{vx,vy,vz}=S;S.vx=vx*c+(n[1]*vz-n[2]*vy)*d;S.vy=vy*c+(n[2]*vx-n[0]*vz)*d;S.vz=vz*c+(n[0]*vy-n[1]*vx)*d}}
+  if(n[2]<.96&&s>1){const f=1+PUMP*(spot.pump||1)*Math.max(0,1-s/(vmax()*.94))*dt/s;S.vx*=f;S.vy*=f;S.vz*=f} // pumping the walls builds speed by itself
+  if(S.push>0){S.push-=dt;const a=KICKV/.2*dt*Math.max(0,1-speed()/(vmax()*.92));if(speed()<.4){const kx=Math.cos(S.h),ky=Math.sin(S.h);S.vx+=kx*(a+.3);S.vy+=ky*(a+.3)}else{const f=1+a/speed();S.vx*=f;S.vy*=f;S.vz*=f}}
   const dr=1-.07*dt;S.vx*=dr;S.vy*=dr;S.vz*=dr;s=speed();
   if(IN.jump){IN.jump=false;if(n[2]<.8&&S.vz>.8)S.prep=.6;else{S.vx+=n[0]*2;S.vy+=n[1]*2;S.vz+=4.9;SFX.pop();takeOff();S.z+=.03;return}}
   const vh=Math.hypot(S.vx,S.vy);if(vh>.4){let e=angDiff(Math.atan2(S.vy,S.vx),S.h);if(Math.abs(e)>Math.PI/2)e=angDiff(e,Math.PI);S.h+=e*Math.min(1,16*dt)}
@@ -65,7 +66,7 @@ function step(dt){
   if(bz>gz+.004&&(S.vz>.9&&grad(S.x,S.y).every(v=>Math.abs(v)<.05)||drop>.12)){S.z=Math.max(bz,gz+.01);takeOff();return}
   S.z=gz;const m=normal();k=S.vx*m[0]+S.vy*m[1]+S.vz*m[2];S.vx-=k*m[0];S.vy-=k*m[1];S.vz-=k*m[2];const f=s/(speed()||1);if(f<4){S.vx*=f;S.vy*=f;S.vz*=f}}
  else{S.air+=dt;S.vz-=G*dt;S.z+=S.vz*dt;S.peak=Math.max(S.peak,S.z);
-  const turn=Math.abs(IN.sx)>.4&&S.air>.06?Math.sign(IN.sx)*(Math.abs(IN.sx)-.2)/.8*8.6:0;S.h+=turn*dt;S.spin+=turn*dt;
+  const turn=Math.abs(IN.turn)>.3&&S.air>.06?IN.turn*8.6:0;S.h+=turn*dt;S.spin+=turn*dt;
   let gz=ground(S.x,S.y);const h=S.z-gz,T=(S.vz+Math.sqrt(Math.max(0,S.vz*S.vz+2*G*h)))/G;
   if(T<.3){const va=Math.atan2(S.vy,S.vx);let e=angDiff(va,S.h);if(Math.abs(e)>Math.PI/2)e=angDiff(e,Math.PI);const a=clamp(e,-1,1)*Math.min(1,(turn?5:14)*dt);S.h+=a;S.spin+=a}
   const n=normal(),k=Math.min(1,(T<.35?10:2.5)*dt);for(let i=0;i<3;i++)S.up[i]=lerp(S.up[i],T<.35?n[i]:i===2?1:0,k);
@@ -85,14 +86,13 @@ function drawBoard(o,f,n,roll){const r=cross(n,f),c=Math.cos(roll),s=Math.sin(ro
  for(const a of[-.36,.36])for(const b of[-.13,.13]){const p=at(a,b,.07);g.fillStyle='#fff8ea';g.beginPath();g.arc(p[0],p[1],U*.075,0,TAU);g.fill()}
  const e=[];for(const[a,b,k]of[[-.62,-.1,.24],[-.42,-.17,.15],[.42,-.17,.15],[.62,-.1,.24],[.62,.1,.24],[.42,.17,.15],[-.42,.17,.15],[-.62,.1,.24]])e.push(at(a,b,k));poly(e,Math.cos(roll)<0?C.coral:C.yellow);g.strokeStyle='#c4952a';g.lineWidth=U*.03;g.stroke()}
 // animation: springy crouch, push kicks, carve lean, eased arms. Visual only, it never changes the physics.
-const AN={cr:.06,crv:0,lean:0,kick:-1,glide:0,va:0,mode:'ground',vz:0,arms:[[.3,-.7],[-.3,-.7]],hx:0,look:0};
-const resetAnim=()=>Object.assign(AN,{cr:.06,crv:0,lean:0,kick:-1,glide:0,mode:'ground',vz:0});
+const AN={cr:.06,crv:0,lean:0,kick:-1,va:0,mode:'ground',vz:0,arms:[[.3,-.7],[-.3,-.7]],hx:0,look:0};
+const resetAnim=()=>Object.assign(AN,{cr:.06,crv:0,lean:0,kick:-1,mode:'ground',vz:0});
 const KICK=.6; // seconds for one push: step down, sweep back, step up
 function animate(dt){
  if(dt<=0)return;const v=speed(),n=S.up,flatG=S.mode==='ground'&&n[2]>.96&&S.bail<=0,vh=Math.hypot(S.vx,S.vy);
- // push kicks while steering on the flat below cruising speed
- AN.glide-=dt;if(AN.kick>=0){AN.kick+=dt/KICK;if(!flatG||AN.kick>=1){AN.kick=-1;AN.glide=v>5?.55:v>3?.22:.04}}
- else if(flatG&&IN.mag>.25&&v<7.6&&AN.glide<=0){AN.kick=0;SFX.push()}
+ // push kicks
+ if(AN.kick>=0){AN.kick+=dt/KICK;if(!flatG||AN.kick>=1){AN.kick=-1}}
  // crouch spring: absorb landings, pump down the walls, stand tall going up
  let t=.06;if(S.mode==='grind')t=.15;else if(S.mode==='air')t=S.grab?.27:S.flip?.2:S.vz>1.5?.03:S.z-ground(S.x,S.y)<.7?.03:.15;else if(S.prep>0)t=.27;else if(n[2]<.95)t=S.vz<-.5?.21:S.vz>.5?.03:.12;else if(v>7.6)t=.15;
  if(AN.mode==='air'&&S.mode==='ground')AN.crv+=clamp(-AN.vz*.42,.5,3);if(AN.mode==='ground'&&S.mode==='air')AN.crv-=1.6;

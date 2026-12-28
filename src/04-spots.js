@@ -32,7 +32,7 @@ const SPOTS=[
   rails:[[-3.5,-4.7,-1,2.5,-4.7,-1]],
   props:[['umbrella',-14.6,-4],['umbrella',-14.8,2.4],['lamp',-12.4,-9.8],['person',-6,-9.4,C.coral,C.yellow],['person',-5,-9.5,C.teal,0],['person',3,-9.4,C.purple,C.navy],['bench2',8,-9.7]]},
  // competition vert ramp on the grass: decks at z 0, open at both ends, faster top speed than the other spots
- {id:'halfpipe',name:'Competition Half Pipe',note:'Contest size, contest crowd',col:[226,205,168],deck:'#cfa57f',ramp:6,base:-3,r:.05,vmax:13.6,hw:8,hh:9.5,start:[-7,-4.5,.12],
+ {id:'halfpipe',name:'Competition Half Pipe',note:'Contest size, contest crowd',col:[226,205,168],deck:'#cfa57f',ramp:6,base:-3,r:.05,vmax:15,pump:1.7,hw:8,hh:9.5,start:[-7,-4.5,.12],
   pits:[{f:x=>6-Math.abs(x),D:flat(2.9)}],
   props:[['person',-7.3,1.6,C.coral,C.yellow],['person',-7.3,2.7,C.purple,0],['person',-7.3,6.4,C.pink,C.navy],['person',7.2,-7.2,C.navy,C.coral],['person',7.2,-6.1,C.teal,0]]}
 ];
