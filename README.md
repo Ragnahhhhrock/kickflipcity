@@ -2,7 +2,7 @@
 
 Mobile-first isometric skateboarding game: eight spots (a beachside walk, pools, bowls, a snake run, a plaza, a beach park and a half pipe) and nothing else to do but skate them. Canvas 2D, no runtime dependencies.
 
-- **Pivot:** left and right buttons, or the arrow keys. Spins in the air.
+- **Steer:** control stick on touch screens (the skater turns to where it points), or left and right buttons and arrow keys on a computer. Left and right spin in the air.
 - **Kick** (Space): push for speed; in the air tap to flip or hold to grab; hold at the lip to grind. **Jump** (up arrow or J): ollie, or bigger air when pressed on a wall.
 - Source in `src/`; `npm i && npm run build` bundles it into `public/game.js` (committed). Spots are data in `src/04-spots.js`. Look and feel is in `STYLE.md`.
 - Soundtrack: three original lo-fi beats tracks synthesised by `music/make.py` into `public/music/`.
