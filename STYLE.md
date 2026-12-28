@@ -1,11 +1,12 @@
-# Kickflip City style guide: laser neon
+# Kickflip City style guide: flat daylight isometric
 
-Dark fills, glowing 1px edges, bloom. Every asset must follow this.
+Shares its look with Find Barry. Every asset must follow this.
 
-- **Fills:** near-black purples (`#0a0120` road, `#07010f` UI). Never bright fills; bloom threshold relies on it.
-- **Edges (glow):** cyan `#00f0ff`, magenta `#ff2fd0`, gold `#ffe14a`, red `#ff3b5c` for danger.
-- **Zone grids:** forest `#1fff8a`, city `#ff2fd0`, desert `#ff9a1f`, beach `#00e5ff`, mountains `#9b7bff`.
-- **Sky:** dark top, hot horizon glow, striped synthwave sun, cyan moon. Horizon colours stay under bloom threshold.
-- **Obstacles:** red edges. Ramps: orange. Rails: gold. Rings: gold. Checkpoint gate: cyan and magenta.
-- **UI type:** Chakra Petch bold italic, uppercase labels, text glow via `text-shadow`. Buttons: cyan fill with glow, outlined magenta for secondary.
-- **Mobile first:** 44px minimum touch targets, safe-area insets, canvas sized from the window, pixel ratio capped at 2.
+- **Page and UI:** cream `#fff8ea` cards and tiles, ink `#2d3142` text, sage `#a9cf9a` behind. No outlines, glow or gradients.
+- **Accents:** coral `#e8705a` (Jump, helmet, ledges), yellow `#f5c242`, teal `#1f8a84`, purple `#8a64a8`, navy `#4a5a8c`.
+- **Ground:** grass `#a9cf9a` with `#9cc68d` patches, sand paths `#f0e3c6`, stone `rgb(229,223,211)`, pool blue `rgb(150,205,224)`.
+- **Objects:** flat faces with three tones: top full, left 87%, right 74%. Soft ink ellipse under anything standing.
+- **Bowls:** shaded by slope, cream coping line, faint depth lines, a tile band on pools only.
+- **Type:** `ui-rounded, SF Pro Rounded, Nunito, system-ui`, weight 800 for titles, 600 to 700 elsewhere.
+- **Shape:** 14px radius on tiles, 26px on cards, round action buttons. 44px minimum touch targets.
+- **Mobile first:** safe-area insets, canvas at up to 3x density, painted spot layer capped at 13 megapixels.
