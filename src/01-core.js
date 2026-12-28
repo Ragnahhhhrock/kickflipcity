@@ -14,7 +14,7 @@ const shade=(c,f)=>{const a=typeof c==='string'?hex(c):c;return`rgb(${a.map(v=>M
 const cv=$('game'),screenCtx=cv.getContext('2d');
 const KY=.6,KZ=.78;
 let g=screenCtx,W=0,H=0,U=28,dpr=1;
-function resize(){dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);U=clamp(Math.min(W,H)/13.5,25,46)}
+function resize(){dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);U=clamp(Math.min(W,H)/13.5,25,46)*(spot&&spot.zoom||1)}
 const P=(x,y,z)=>[(x-y)*U,(x+y)*U*KY-z*U*KZ];
 function path(p){g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)g.lineTo(p[i][0],p[i][1]);g.closePath()}
 function poly(p,fill){path(p);g.fillStyle=fill;g.fill()}
