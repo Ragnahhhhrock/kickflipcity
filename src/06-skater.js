@@ -4,7 +4,7 @@ const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],fl
 const line={pts:0,n:0,t:0};
 const speed=()=>Math.hypot(S.vx,S.vy,S.vz);
 function normal(){const[a,b]=grad(S.x,S.y),l=Math.hypot(a,b,1);return[-a/l,-b/l,1/l]}
-function spawn(){const[x,y,h]=spot.start;Object.assign(S,{x,y,z:ground(x,y),vx:Math.cos(h)*3,vy:Math.sin(h)*3,vz:0,h,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,prep:0,bail:0,rail:null,cool:0,inv:.5,done:[]});line.pts=line.n=0;camX=camY=null}
+function spawn(){const[x,y,h]=spot.start;Object.assign(S,{x,y,z:ground(x,y),vx:Math.cos(h)*3,vy:Math.sin(h)*3,vz:0,h,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,prep:0,bail:0,rail:null,cool:0,inv:.5,done:[]});line.pts=line.n=0;camX=camY=null;resetAnim()}
 const stickWorld=()=>{let a=IN.sx,b=IN.sy/KY;const x=(a+b)/2,y=(b-a)/2,l=Math.hypot(x,y)||1;return[x/l,y/l]};
 function addTrick(name,pts){line.pts+=pts;line.n++;line.t=2.4;toast(name)}
 function wipeout(){if(S.bail>0)return;S.bail=1.15;S.mode='ground';S.vx=S.vy=S.vz=0;S.z=ground(S.x,S.y);S.flip=S.grab=S.rail=null;S.done=[];S.spin=0;line.pts=line.n=0;toast('Slam!');SFX.bail()}
@@ -84,22 +84,62 @@ function hidden(){if(S.mode==='ground'||S.z<0){for(let t=.3;t<4;t+=.2)if(ground(
 function drawBoard(o,f,n,roll){const r=cross(n,f),c=Math.cos(roll),s=Math.sin(roll),R=r.map((v,i)=>v*c+n[i]*s),N=n.map((v,i)=>v*c-r[i]*s),at=(a,b,k)=>P(o[0]+f[0]*a+R[0]*b+N[0]*k,o[1]+f[1]*a+R[1]*b+N[1]*k,o[2]+f[2]*a+R[2]*b+N[2]*k);
  for(const a of[-.36,.36])for(const b of[-.13,.13]){const p=at(a,b,.07);g.fillStyle='#fff8ea';g.beginPath();g.arc(p[0],p[1],U*.075,0,TAU);g.fill()}
  const e=[];for(const[a,b,k]of[[-.62,-.1,.24],[-.42,-.17,.15],[.42,-.17,.15],[.62,-.1,.24],[.62,.1,.24],[.42,.17,.15],[-.42,.17,.15],[-.62,.1,.24]])e.push(at(a,b,k));poly(e,Math.cos(roll)<0?C.coral:C.yellow);g.strokeStyle='#c4952a';g.lineWidth=U*.03;g.stroke()}
-function drawSkater(tm){
+// animation: springy crouch, push kicks, carve lean, eased arms. Visual only, it never changes the physics.
+const AN={cr:.06,crv:0,lean:0,kick:-1,glide:0,va:0,mode:'ground',vz:0,arms:[[.3,-.7],[-.3,-.7]],hx:0,look:0};
+const resetAnim=()=>Object.assign(AN,{cr:.06,crv:0,lean:0,kick:-1,glide:0,mode:'ground',vz:0});
+const KICK=.6; // seconds for one push: step down, sweep back, step up
+function animate(dt){
+ if(dt<=0)return;const v=speed(),n=S.up,flatG=S.mode==='ground'&&n[2]>.96&&S.bail<=0,vh=Math.hypot(S.vx,S.vy);
+ // push kicks while steering on the flat below cruising speed
+ AN.glide-=dt;if(AN.kick>=0){AN.kick+=dt/KICK;if(!flatG||AN.kick>=1){AN.kick=-1;AN.glide=v>5?.55:v>3?.22:.04}}
+ else if(flatG&&IN.mag>.25&&v<7.6&&AN.glide<=0){AN.kick=0;SFX.push()}
+ // crouch spring: absorb landings, pump down the walls, stand tall going up
+ let t=.06;if(S.mode==='grind')t=.15;else if(S.mode==='air')t=S.grab?.27:S.flip?.2:S.vz>1.5?.03:S.z-ground(S.x,S.y)<.7?.03:.15;else if(S.prep>0)t=.27;else if(n[2]<.95)t=S.vz<-.5?.21:S.vz>.5?.03:.12;else if(v>7.6)t=.15;
+ if(AN.mode==='air'&&S.mode==='ground')AN.crv+=clamp(-AN.vz*.42,.5,3);if(AN.mode==='ground'&&S.mode==='air')AN.crv-=1.6;
+ for(let k=0;k<2;k++){AN.crv+=((t-AN.cr)*190-AN.crv*19)*dt/2;AN.cr=clamp(AN.cr+AN.crv*dt/2,-.03,.33)}
+ // lean into carves
+ let w=0;if(S.mode==='ground'&&vh>1.2){const a=Math.atan2(S.vy,S.vx);w=clamp(angDiff(a,AN.va)/dt,-5,5);AN.va=a;w*=-(Math.sin(a)+Math.cos(a))/1.42*Math.min(1,v/6)*.11*n[2]}
+ AN.lean=lerp(AN.lean,clamp(w,-.36,.36),Math.min(1,8*dt));
+ AN.mode=S.mode;AN.vz=S.vz}
+const ease=t=>t*t*(3-2*t);
+function limb(a,b,L,sign){ // two-bone joint between a and b
+ const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(Math.hypot(dx,dy)||.01,L*1.99),h=Math.sqrt(Math.max(0,L*L-d*d/4)),l=Math.hypot(dx,dy)||.01;return[(a[0]+b[0])/2+dy/l*h*sign,(a[1]+b[1])/2-dx/l*h*sign]}
+function drawSkater(tm,dt){
  const gz=ground(S.x,S.y),ht=S.z-gz;blob(S.x,S.y,gz,.42*(1-Math.min(.45,ht*.12)),.24);
  if(S.bail<=0&&S.inv>0&&(tm*12|0)%2)return;g.save();if(hidden())g.globalAlpha=.6;
- const n=unit(S.up);let f=[Math.cos(S.h),Math.sin(S.h),0];const q=f[0]*n[0]+f[1]*n[1];f=unit([f[0]-q*n[0],f[1]-q*n[1],-q*n[2]]);const o=[S.x,S.y,S.z];
- const down=S.bail>0,fl=S.flip;
- if(down){const k=1.15-S.bail;drawBoard([S.x+Math.min(.9,k*2),S.y-.4,ground(S.x+.9,S.y-.4)],[1,0,0],[0,0,1],0)}
- else{let bf=f;if(fl&&fl.y){const a=fl.t*fl.y*Math.PI,r=cross(n,f);bf=f.map((v,i)=>v*Math.cos(a)+r[i]*Math.sin(a))}const hop=fl?Math.sin(fl.t*Math.PI)*-.05:0;drawBoard([o[0],o[1],o[2]+hop],bf,n,fl?fl.r*fl.t*TAU:0)}
- // body is drawn flat, tilted along the surface normal
- const b0=P(...o),b1=P(o[0]+n[0],o[1]+n[1],o[2]+n[2]);let ang=Math.atan2(b1[0]-b0[0],-(b1[1]-b0[1]));if(down)ang=1.45;
- const side=Math.sign(f[0]-f[1])||1,cr=S.grab?.24:S.mode==='air'?.1:S.prep>0?.2:.05+Math.min(.1,(1-n[2])*.3),s=U*1.05,lift=fl?.16*Math.sin(fl.t*Math.PI):0;
- g.translate(b0[0],b0[1]);g.rotate(ang);g.scale(s*side,s);g.translate(0,down?.05:-.15-lift);
- const hipY=-.44+cr,sp=.12+.13*Math.abs(f[0]-f[1])/1.42;g.lineCap='round';g.lineJoin='round';
- g.strokeStyle=C.ink;g.lineWidth=.15;g.beginPath();g.moveTo(-sp,0);g.lineTo(-.09-cr*.4,hipY*.55);g.lineTo(-.07,hipY);g.moveTo(sp,0);g.lineTo(.11+cr*.9,hipY*.55);g.lineTo(.07,hipY);g.stroke();
- const lean=cr*.5,sh=hipY-.46;g.strokeStyle=shade(C.teal,.82);g.lineWidth=.13;const wv=Math.sin(tm*5)*.03;
- const arms=S.grab?[[.3,-.02],[-.4,sh-.25]]:S.mode==='air'?[[.44,sh-.08],[-.44,sh-.12]]:S.mode==='grind'?[[.46,sh+.06],[-.46,sh+.02]]:[[.34,sh+.3+wv],[-.36,sh+.26-wv]];
- for(const a of arms){g.beginPath();g.moveTo(lean+Math.sign(a[0])*.16,sh+.1);g.lineTo(a[0],a[1]);g.stroke();g.fillStyle='#f2c9a4';g.beginPath();g.arc(a[0],a[1],.065,0,TAU);g.fill()}
- g.save();g.translate(lean*.5,hipY);g.transform(1,0,-lean,1,0,0);g.fillStyle=C.teal;rr(-.21,-.52,.42,.58,.12);g.fillStyle=shade(C.teal,.86);rr(.05,-.52,.16,.58,.08);g.restore();
- const hy=sh-.24,hx=lean*1.3;g.fillStyle='#f2c9a4';g.beginPath();g.arc(hx,hy,.23,0,TAU);g.fill();g.fillStyle=C.ink;g.fillRect(hx+.03,hy+.01,.045,.06);g.fillRect(hx+.14,hy+.01,.045,.06);
- g.fillStyle=C.coral;g.beginPath();g.arc(hx,hy-.04,.255,Math.PI,TAU);g.fill();rr(hx-.26,hy-.07,.54,.08,.04);g.fillStyle=shade(C.coral,.84);g.beginPath();g.arc(hx,hy-.04,.255,-.9,0);g.lineTo(hx+.12,hy-.04);g.fill();g.restore()}
+ const n=unit(S.up);let f=[Math.cos(S.h),Math.sin(S.h),0];const q=f[0]*n[0]+f[1]*n[1];f=unit([f[0]-q*n[0],f[1]-q*n[1],-q*n[2]]);const o=[S.x,S.y,S.z],r=cross(n,f);
+ const down=S.bail>0,fl=S.flip,k=down?1.15-S.bail:0,up=down?ease(clamp((k-.72)/.4,0,1)):0; // up: getting back to the feet
+ if(down){const a=ease(Math.min(1,k/.5))*(1-up),bx=S.x+f[0]*a*1.3+r[0]*a*.5,by=S.y+f[1]*a*1.3+r[1]*a*.5;drawBoard([bx,by,ground(bx,by)+Math.sin(Math.min(1,k/.4)*Math.PI)*.5],f,n,k<.4?k/.4*TAU:0)}
+ else{let bf=f;if(fl&&fl.y){const a=fl.t*fl.y*Math.PI;bf=f.map((v,i)=>v*Math.cos(a)+r[i]*Math.sin(a))}
+  let bn=n;if(S.mode==='air'&&!fl&&S.air<.22&&S.up[2]>.9){const a=Math.sin(S.air/.22*Math.PI)*.45;const F=bf.map((v,i)=>v*Math.cos(a)+n[i]*Math.sin(a));bn=n.map((v,i)=>v*Math.cos(a)-bf[i]*Math.sin(a));bf=F} // nose up as the tail pops
+  if(S.mode==='grind'){const a=Math.sin(tm*17)*.05;bf=unit(bf.map((v,i)=>v+r[i]*a))}
+  drawBoard([o[0],o[1],o[2]-(fl?Math.sin(fl.t*Math.PI)*.06:0)],bf,bn,fl?fl.r*fl.t*TAU:0)}
+ // the body is drawn flat, turned along the surface normal
+ const b0=P(...o),b1=P(o[0]+n[0],o[1]+n[1],o[2]+n[2]),side=Math.sign(f[0]-f[1])||1,s=U*1.05;let ang=Math.atan2(b1[0]-b0[0],-(b1[1]-b0[1]))+AN.lean,lift=0;
+ if(S.mode==='grind')ang+=Math.sin(tm*9)*.07;
+ if(down){const t=Math.min(1,k/.5);ang=side*(t<1?(TAU+1.5)*(1-(1-t)*(1-t)):1.5*(1-up));lift=Math.sin(Math.min(1,k/.42)*Math.PI)*.55}
+ const local=(p)=>{const x=p[0]-b0[0],y=p[1]-b0[1],c=Math.cos(-ang),d=Math.sin(-ang);return[(x*c-y*d)/s*side,(x*d+y*c)/s]};
+ const on=(a,b,z)=>local(P(o[0]+f[0]*a+r[0]*b+n[0]*z,o[1]+f[1]*a+r[1]*b+n[1]*z,o[2]+f[2]*a+r[2]*b+n[2]*z));
+ let cr=AN.cr,hipX=0,front=on(.27,0,.2),back=on(-.3,0,.2),kn=-1,arms;
+ if(fl){const a=Math.sin(fl.t*Math.PI);front=[front[0]*.8+.02,front[1]-.22*a];back=[back[0]*.8-.02,back[1]-.2*a]}
+ if(AN.kick>=0&&!down){ // back foot: down beside the board, sweep, return
+  const t=AN.kick,near=r[0]+r[1]>0?1:-1;let a,z;if(t<.22){const e=ease(t/.22);a=lerp(-.3,.22,e);z=lerp(.2,.02,e)+Math.sin(e*Math.PI)*.1}else if(t<.62){a=lerp(.22,-.72,(t-.22)/.4);z=.02}else{const e=ease((t-.62)/.38);a=lerp(-.72,-.3,e);z=lerp(.02,.2,e)+Math.sin(e*Math.PI)*.2}
+  const w=t<.22?t/.22:t<.62?1:1-(t-.62)/.38;back=on(a,near*.27*w,z);front=on(lerp(.27,.12,w),0,.2);cr+=.07*w;hipX=.07*w;kn=t>.2&&t<.66?1:-1}
+ if(down){front=[.16,-.05-.12*Math.sin(k*13)*(1-up)*(k<.6)];back=[-.16,-.05+.1*Math.sin(k*11)*(1-up)*(k<.6)];cr=lerp(.12,.05,up)}
+ const base=down?-.52:-.64,breathe=S.mode==='ground'&&speed()<.6?Math.sin(tm*3)*.012:0,hip=[hipX,base+cr+breathe],lean=cr*.9+hipX*1.6,sh=hip[1]-.46;
+ const sw=AN.kick>=0?Math.sin((AN.kick-.1)*TAU):0,wv=Math.sin(tm*4)*.02;
+ if(down)arms=up>.3?[[.3,sh+.34],[-.3,sh+.34]]:[[.42,sh-.1+Math.sin(k*19)*.12],[-.42,sh+Math.cos(k*17)*.12]];
+ else if(S.grab)arms=[on(.1,0,.2),[-.42,sh-.3]];
+ else if(S.mode==='air')arms=S.vz>0?[[.36,sh-.2],[-.4,sh-.26]]:[[.48,sh+.02],[-.48,sh-.04]];
+ else if(S.mode==='grind'){const a=Math.sin(tm*9)*.13;arms=[[.48,sh+.04+a],[-.48,sh+.02-a]]}
+ else if(AN.kick>=0)arms=[[.16-sw*.26,sh+.32-Math.abs(sw)*.06],[-.12+sw*.3,sh+.3-Math.abs(sw)*.08]];
+ else{const c=clamp((cr-.05)*2.2+Math.abs(AN.lean)*1.2,0,1);arms=[[lerp(.29,.46,c),lerp(sh+.34,sh+.12,c)+wv],[lerp(-.31,-.48,c),lerp(sh+.32,sh+.06,c)-wv]]}
+ const e=Math.min(1,(dt||.016)*16);for(const i of[0,1])for(const j of[0,1])AN.arms[i][j]=lerp(AN.arms[i][j],arms[i][j],e);
+ g.translate(b0[0],b0[1]-lift*U);g.rotate(ang);g.scale(s*side,s);g.lineCap='round';g.lineJoin='round';
+ const leg=(foot,hx,sg,col)=>{const h=[hip[0]+hx,hip[1]],m=limb(h,foot,.275,sg);g.strokeStyle=col;g.lineWidth=.145;g.beginPath();g.moveTo(h[0],h[1]);g.lineTo(m[0],m[1]);g.lineTo(foot[0],foot[1]);g.stroke();g.strokeStyle='#fff8ea';g.lineWidth=.1;g.beginPath();g.moveTo(foot[0]-.05,foot[1]+.035);g.lineTo(foot[0]+.09,foot[1]+.035);g.stroke()};
+ const armAt=i=>{const a=AN.arms[i],x=lean+(i?-.15:.15),y=sh+.1,m=limb([x,y],a,.2,i?1:-1);g.strokeStyle=shade(C.teal,.82);g.lineWidth=.125;g.beginPath();g.moveTo(x,y);g.lineTo(m[0],m[1]);g.lineTo(a[0],a[1]);g.stroke();g.fillStyle='#f2c9a4';g.beginPath();g.arc(a[0],a[1],.065,0,TAU);g.fill()};
+ leg(front,.07,1,C.ink);leg(back,-.07,kn,shade(C.ink,1.25));armAt(1);
+ g.save();g.translate(hip[0],hip[1]);g.transform(1,0,-(lean-hip[0])/.46,1,0,0);g.fillStyle=C.teal;rr(-.21,-.52,.42,.58,.12);g.fillStyle=shade(C.teal,.86);rr(.05,-.52,.16,.58,.08);g.restore();armAt(0);
+ AN.look=lerp(AN.look,clamp(-ang*.55,-.5,.5),e);const hx=lean*1.25,hy=sh-.22;g.save();g.translate(hx,hy+.1);g.rotate(down?0:AN.look*side);g.translate(-hx,-hy-.1);
+ g.fillStyle='#f2c9a4';g.beginPath();g.arc(hx,hy,.23,0,TAU);g.fill();g.fillStyle=C.ink;if(down&&k<.75){g.fillRect(hx+.01,hy+.03,.08,.025);g.fillRect(hx+.13,hy+.03,.08,.025)}else{const bl=tm%3.7<.1?.015:.06;g.fillRect(hx+.03,hy+.01,.045,bl);g.fillRect(hx+.14,hy+.01,.045,bl)}
+ g.fillStyle=C.coral;g.beginPath();g.arc(hx,hy-.04,.255,Math.PI,TAU);g.fill();rr(hx-.26,hy-.07,.54,.08,.04);g.fillStyle=shade(C.coral,.84);g.beginPath();g.arc(hx,hy-.04,.255,-.9,0);g.lineTo(hx+.12,hy-.04);g.fill();g.restore();g.restore()}
