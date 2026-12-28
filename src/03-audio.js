@@ -12,7 +12,7 @@ const SFX={push:()=>tone(150,.09,'triangle',.07,-60),pop:()=>{tone(190,.07,'squa
 // Soundtrack: original tracks from music/make.py, played one after another.
 // iPhone rules: play() must first happen inside a tap, so one <audio> element is unlocked with a silent clip and then reused.
 // Media playback also ignores the ring/silent switch. Tracks load as blobs because Safari refuses media from hosts without range requests.
-const TRACKS=['drop-in','curb-wax','empty-pool'],song=new Audio(),blobs={};
+const TRACKS=['sunday-session','golden-hour','last-light'],song=new Audio(),blobs={};
 let musicOn=store.get('kfc-music',1)!==0,trackNo=Date.now()%TRACKS.length|0,songState='idle',songTry=0;
 song.setAttribute('playsinline','');song.preload='auto';
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
