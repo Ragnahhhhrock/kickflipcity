@@ -30,7 +30,11 @@ const SPOTS=[
   pits:[{f:rrect(0,0,11,8.4,4.2),D:flat(1.5)}],
   pyr:[[-3.4,-2.8,3.4,2.4,-1.5,.95,2]],boxes:[[-5.5,4,1.5,4.7,-1.5,.4,C.coral]],
   rails:[[-3.5,-4.7,-1,2.5,-4.7,-1]],
-  props:[['umbrella',-14.6,-4],['umbrella',-14.8,2.4],['lamp',-12.4,-9.8],['person',-6,-9.4,C.coral,C.yellow],['person',-5,-9.5,C.teal,0],['person',3,-9.4,C.purple,C.navy],['bench2',8,-9.7]]}
+  props:[['umbrella',-14.6,-4],['umbrella',-14.8,2.4],['lamp',-12.4,-9.8],['person',-6,-9.4,C.coral,C.yellow],['person',-5,-9.5,C.teal,0],['person',3,-9.4,C.purple,C.navy],['bench2',8,-9.7]]},
+ // competition vert ramp on the grass: decks at z 0, open at both ends, faster top speed than the other spots
+ {id:'halfpipe',name:'Competition Half Pipe',note:'Contest size, contest crowd',col:[226,205,168],deck:'#cfa57f',ramp:6,base:-3,r:.05,vmax:13.6,hw:8,hh:9.5,start:[-7,-4.5,.12],
+  pits:[{f:x=>6-Math.abs(x),D:flat(2.9)}],
+  props:[['person',-7.3,1.6,C.coral,C.yellow],['person',-7.3,2.7,C.purple,0],['person',-7.3,6.4,C.pink,C.navy],['person',7.2,-7.2,C.navy,C.coral],['person',7.2,-6.1,C.teal,0]]}
 ];
 let spot=null;
 const inDist=(x,y)=>{let d=-1e9;for(const p of spot.pits)d=Math.max(d,p.f(x,y));return d};
@@ -41,4 +45,4 @@ function boxAt(x,y){let t=null;for(const b of spot.boxes||[])if(x>b[0]&&x<b[2]&&
 function ground(x,y){const s=smooth(x,y),b=boxAt(x,y);return b===null?s:Math.max(b,s)}
 function grad(x,y){if(boxAt(x,y)!==null)return[0,0];const e=.02;return[(smooth(x+e,y)-smooth(x-e,y))/(2*e),(smooth(x,y+e)-smooth(x,y-e))/(2*e)]}
 function lipOut(x,y){const e=.03;let a=inDist(x-e,y)-inDist(x+e,y),b=inDist(x,y-e)-inDist(x,y+e);const l=Math.hypot(a,b)||1;return[a/l,b/l]}
-const bounds=(x,y)=>rrect(0,0,spot.hw,spot.hh,1.2)(x,y);
+const bounds=(x,y)=>rrect(0,0,spot.hw,spot.hh,spot.r||1.2)(x,y);

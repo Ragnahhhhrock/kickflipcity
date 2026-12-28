@@ -1,6 +1,6 @@
 # Kickflip City
 
-Mobile-first isometric skateboarding game: six spots (pools, bowls, a snake run, a plaza and a beach park) and nothing else to do but skate them. Canvas 2D, no runtime dependencies.
+Mobile-first isometric skateboarding game: seven spots (pools, bowls, a snake run, a plaza, a beach park and a half pipe) and nothing else to do but skate them. Canvas 2D, no runtime dependencies.
 
 - **Steer:** drag a thumb anywhere (floating stick). Arrow keys on desktop.
 - **Jump** (Space): ollie, or bigger air when pressed on a wall. **Trick** (X): tap in the air to flip, hold to grab, hold at the lip to grind.

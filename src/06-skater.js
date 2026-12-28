@@ -1,5 +1,5 @@
 // Skater physics: a point mass that rides the surface, flies off lips and drops back in.
-const G=13,VMAX=10.8,STEP=1/240;
+const G=13,VMAX=10.8,vmax=()=>spot.vmax||VMAX,STEP=1/240;
 const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,held:0,prep:0,bail:0,rail:null,gt:0,cool:0,z0:0,peak:0,inv:0,done:[]};
 const line={pts:0,n:0,t:0};
 const speed=()=>Math.hypot(S.vx,S.vy,S.vz);
@@ -30,7 +30,7 @@ function land(z){
  const n0=S.vz;S.z=z;if(S.flip){wipeout();return}
  const[a,b,c]=normal();let s=speed();const dot=S.vx*a+S.vy*b+S.vz*c;S.vx-=dot*a;S.vy-=dot*b;S.vz-=dot*c;const s2=speed();
  const vh=Math.hypot(S.vx,S.vy);if(vh>1&&S.air>.3){let e=angDiff(S.h,Math.atan2(S.vy,S.vx));if(Math.abs(e)>Math.PI/2)e-=Math.sign(e)*Math.PI;if(Math.abs(e)>1){wipeout();return}}
- if(c<.9&&s2>.5){const k=Math.min(s*.96,VMAX*1.1)/s2;if(k>1&&k<1.6){S.vx*=k;S.vy*=k;S.vz*=k}}
+ if(c<.9&&s2>.5){const k=Math.min(s*.96,vmax()*1.1)/s2;if(k>1&&k<1.6){S.vx*=k;S.vy*=k;S.vz*=k}}
  finishAir();S.mode='ground';if(n0<-2)SFX.land();dust(4)}
 function trickInput(dt){
  if(S.mode!=='air'){S.held=0;return}
@@ -52,7 +52,7 @@ function step(dt){
   if(IN.mag>0){let q=wx*n[0]+wy*n[1],tx=wx-q*n[0],ty=wy-q*n[1],tz=-q*n[2];const l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
    if(s<.8){const a=5*IN.mag*dt;S.vx+=tx*a;S.vy+=ty*a;S.vz+=tz*a}
    else{const fx=S.vx/s,fy=S.vy/s,fz=S.vz/s,c=tx*fx+ty*fy+tz*fz,t=3.4*IN.mag*s*dt;S.vx+=(tx-c*fx)*t;S.vy+=(ty-c*fy)*t;S.vz+=(tz-c*fz)*t;
-    let ns=s;if(c>0)ns+=c*IN.mag*7*Math.max(0,1-s/VMAX)*dt;else if(n[2]>.96)ns-=-c*IN.mag*5*dt;if(n[2]<.97)ns+=2.2*IN.mag*Math.max(0,1-s/VMAX)*dt;
+    let ns=s;if(c>0)ns+=c*IN.mag*7*Math.max(0,1-s/vmax())*dt;else if(n[2]>.96)ns-=-c*IN.mag*5*dt;if(n[2]<.97)ns+=2.2*IN.mag*Math.max(0,1-s/vmax())*dt;
     const f=ns/(speed()||1);S.vx*=f;S.vy*=f;S.vz*=f}}
   else if(n[2]<.95&&s>1&&s<6.5){const f=1+.5*dt/s;S.vx*=f;S.vy*=f;S.vz*=f} // a little free pump keeps you rolling
   const dr=1-.07*dt;S.vx*=dr;S.vy*=dr;S.vz*=dr;s=speed();
