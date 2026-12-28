@@ -36,6 +36,12 @@ const SPOTS=[
   pits:[{f:x=>6-Math.abs(x),D:flat(2.9)}],
   props:[['person',-7.3,1.6,C.coral,C.yellow],['person',-7.3,2.7,C.purple,0],['person',-7.3,6.4,C.pink,C.navy],['person',7.2,-7.2,C.navy,C.coral],['person',7.2,-6.1,C.teal,0]]}
 ];
+// Beachside walk: one long path that loops every WALK metres, with bowls on terraces along the land side.
+const WALK=168,PATHW=2.7,pathY=x=>1.1*Math.sin(x/WALK*TAU*3),shoreY=x=>pathY(x)-9.4;
+const walkBowl=(x,hw,hh,D,col,tile,...f)=>{const y=pathY(x)+PATHW+hh-.5;return{x,y,col,tile,box:[x-hw-.4,y-hh-.4,x+hw+.4,y+hh+.4],deckf:rrect(x,y,hw,hh,2.4),edge:rrect(x,y-1.35,hw,hh+1.35,2.4),f:blend(2,...f.map(([a,b,r])=>circ(x+a,y+b,r))),D:flat(D)}};
+const walkPits=[walkBowl(-63,6.4,6.2,1.5,C.stone,0,[0,.2,4.7]),walkBowl(-21,8,6,1.7,C.pool,C.teal,[-2.9,.5,4.1],[2.9,0,3.8]),walkBowl(21,7.4,7.4,1.7,C.stone,0,[0,-2.4,3.6],[-2.8,2.2,3.5],[2.8,2.2,3.5]),walkBowl(63,8.6,5.6,1.5,C.pool,C.coral,[-4,.6,3.4],[0,-.4,3],[4,.6,3.4])];
+SPOTS.unshift({id:'walk',name:'Beachside Walk',note:'Cruise the coast, bowls on the way',loop:WALK,cruise:4.1,zoom:.84,view:.58,vmax:9,sea:1,ground:C.grass,col:C.stone,deck:'#efe6d3',hw:WALK,hh:16,start:[-79,pathY(-79),0],pits:walkPits,props:[],
+ edge:(x,y)=>walkPits.reduce((d,p)=>Math.max(d,p.edge(x,y)),PATHW-Math.abs(y-pathY(x)))});
 let spot=null;
 const inDist=(x,y)=>{let d=-1e9;for(const p of spot.pits)d=Math.max(d,p.f(x,y));return d};
 function pitZ(p,x,y){const d=p.f(x,y);if(d<=0)return 0;const D=p.D(x,y),R=RK*D,s=SK*D;return d>=s?-D:-D+R-Math.sqrt(R*R-(s-d)*(s-d))}
@@ -45,4 +51,4 @@ function boxAt(x,y){let t=null;for(const b of spot.boxes||[])if(x>b[0]&&x<b[2]&&
 function ground(x,y){const s=smooth(x,y),b=boxAt(x,y);return b===null?s:Math.max(b,s)}
 function grad(x,y){if(boxAt(x,y)!==null)return[0,0];const e=.02;return[(smooth(x+e,y)-smooth(x-e,y))/(2*e),(smooth(x,y+e)-smooth(x,y-e))/(2*e)]}
 function lipOut(x,y){const e=.03;let a=inDist(x-e,y)-inDist(x+e,y),b=inDist(x,y-e)-inDist(x,y+e);const l=Math.hypot(a,b)||1;return[a/l,b/l]}
-const bounds=(x,y)=>rrect(0,0,spot.hw,spot.hh,spot.r||1.2)(x,y);
+const bounds=(x,y)=>spot.edge?spot.edge(x,y):rrect(0,0,spot.hw,spot.hh,spot.r||1.2)(x,y);

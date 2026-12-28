@@ -9,19 +9,20 @@ function contour(f,level,x0,y0,x1,y1,st){ // marching squares, joined into loops
  const seen=new Set(),out=[];for(const k of seg.keys()){if(seen.has(k))continue;const l=[];let c=k;while(c&&!seen.has(c)){seen.add(c);l.push(pt[c]);c=seg.get(c).find(q=>!seen.has(q))}if(l.length>5)out.push(l)}return out}
 const loopOf=(l,z)=>l.map(q=>P(q[0],q[1],typeof z==='function'?z(q[0],q[1]):z));
 const light=(gx,gy)=>{const l=Math.hypot(gx,gy,1);return clamp(.98+(gx*.1+gy*-.16)/l*1.35-(1-1/l)*.14,.66,1.05)};
-function paintCells(p,st){const{hw,hh,col}=spot;
-  for(let y=-hh;y<hh;y+=st)for(let x=-hw;x<hw;x+=st){if(p.f(x+st/2,y+st/2)<-st*1.5)continue;
+const pitBox=p=>p.box||[-spot.hw,-spot.hh,spot.hw,spot.hh];
+function paintCells(p,st){const col=p.col||spot.col,[x0,y0,x1,y1]=pitBox(p);
+  for(let y=y0;y<y1;y+=st)for(let x=x0;x<x1;x+=st){if(p.f(x+st/2,y+st/2)<-st*1.5)continue;
    const a=P(x,y,pitZ(p,x,y)),b=P(x+st,y,pitZ(p,x+st,y)),c=P(x+st,y+st,pitZ(p,x+st,y+st)),d=P(x,y+st,pitZ(p,x,y+st));
    if((c[0]-a[0])*(d[1]-b[1])-(c[1]-a[1])*(d[0]-b[0])<=0)continue; // faces away from the viewer
    const mx=x+st/2,my=y+st/2,e=.05;let f=light((pitZ(p,mx+e,my)-pitZ(p,mx-e,my))/(2*e),(pitZ(p,mx,my+e)-pitZ(p,mx,my-e))/(2*e));
    poly([a,b,c,d],shade(col,f));g.strokeStyle=g.fillStyle;g.lineWidth=.8;g.stroke()}}
 function drawPit(p,st){
- const {hw,hh,col,tile}=spot,L=contour(p.f,0,-hw,-hh,hw,hh,.2);
+ const col=p.col||spot.col,tile=p.box?p.tile:spot.tile,bx=pitBox(p),L=contour(p.f,0,...bx,.2);
  for(const l of L){g.save();path(loopOf(l,0));g.fillStyle=shade(col,.8);g.fill();g.clip();
   paintCells(p,st);
   g.restore()}
  // depth lines and tile band, only where the wall faces the viewer
- const lines=(lev,colr,w)=>{for(const l of contour(p.f,lev,-hw,-hh,hw,hh,.2)){let run=[];const n=l.length;for(let i=0;i<=n;i++){const q=l[i%n],e=.03,z=pitZ(p,q[0],q[1]),s=(pitZ(p,q[0]+e,q[1]+e)-z)/e;if(s*KZ<2*KY*.93)run.push(P(q[0],q[1],z));else{if(run.length>1)strokeLine(run,colr,w);run=[]}}if(run.length>1)strokeLine(run,colr,w)}};
+ const lines=(lev,colr,w)=>{for(const l of contour(p.f,lev,...bx,.2)){let run=[];const n=l.length;for(let i=0;i<=n;i++){const q=l[i%n],e=.03,z=pitZ(p,q[0],q[1]),s=(pitZ(p,q[0]+e,q[1]+e)-z)/e;if(s*KZ<2*KY*.93)run.push(P(q[0],q[1],z));else{if(run.length>1)strokeLine(run,colr,w);run=[]}}if(run.length>1)strokeLine(run,colr,w)}};
  if(tile)lines(.12,tile,U*.17);lines(1,'rgba(45,49,66,.07)',1.2);lines(2,'rgba(45,49,66,.07)',1.2);
  for(const l of L){const q=loopOf(l,0);q.push(q[0]);strokeLine(q,'rgba(45,49,66,.22)',U*.2);strokeLine(q,'#fffdf6',U*.13)}}
 function drawRamp(p,st){ // half pipe standing on the grass
@@ -81,7 +82,8 @@ function paintSpot(st){ // draws the whole spot around the origin with the curre
  if(s.ramp)items.push([-500,()=>drawRamp(s.pits[0],st)],[-499,()=>drawEvent(s)]);
  items.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
 function bake(){
+ if(spot.loop){bakeWalk(dpr,.16);return}
  const m=6.5,hw=spot.hw+m,hh=spot.hh+m;LX=-(hw+hh)*U;LY=-(hw+hh)*U*KY-3*U;LW=-2*LX;LH=(hw+hh)*U*KY-LY+(spot.base?2*U:0);
  const k=Math.min(dpr,Math.sqrt(13e6/(LW*LH)));if(!layer)layer=document.createElement('canvas');layer.width=Math.round(LW*k);layer.height=Math.round(LH*k);
  g=layer.getContext('2d');g.setTransform(k,0,0,k,-LX*k,-LY*k);paintSpot(.16);g=screenCtx}
-function thumb(c,s){const u=U,sp=spot,w=c.width,h=c.height;spot=s;g=c.getContext('2d');U=Math.min(w/((s.hw+s.hh)*2+1),h/((s.hw+s.hh)*KY*2+1));g.setTransform(1,0,0,1,0,0);g.fillStyle=s.ground||C.grass;g.fillRect(0,0,w,h);g.translate(w/2,h/2+U*.6);paintSpot(.4);g=screenCtx;U=u;spot=sp}
+function thumb(c,s){const u=U,sp=spot,w=c.width,h=c.height;spot=s;g=c.getContext('2d');U=Math.min(w/((s.hw+s.hh)*2+1),h/((s.hw+s.hh)*KY*2+1));g.setTransform(1,0,0,1,0,0);g.fillStyle=s.ground||C.grass;g.fillRect(0,0,w,h);g.translate(w/2,h/2+U*.6);s.loop?thumbWalk(w,h):paintSpot(.4);g=screenCtx;U=u;spot=sp}

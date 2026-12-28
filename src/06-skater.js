@@ -56,6 +56,7 @@ function step(dt){
    else{const a=IN.turn*lerp(3.7,2.7,clamp((s-3)/6,0,1))*dt,c=Math.cos(a),d=Math.sin(a),{vx,vy,vz}=S;S.vx=vx*c+(n[1]*vz-n[2]*vy)*d;S.vy=vy*c+(n[2]*vx-n[0]*vz)*d;S.vz=vz*c+(n[0]*vy-n[1]*vx)*d}}
   if(n[2]<.96&&s>1){const f=1+PUMP*(spot.pump||1)*Math.max(0,1-s/(vmax()*.94))*dt/s;S.vx*=f;S.vy*=f;S.vz*=f} // pumping the walls builds speed by itself
   if(S.push>0){S.push-=dt;const a=KICKV/.2*dt*Math.max(0,1-speed()/(vmax()*.92));if(speed()<.4){const kx=Math.cos(S.h),ky=Math.sin(S.h);S.vx+=kx*(a+.3);S.vy+=ky*(a+.3)}else{const f=1+a/speed();S.vx*=f;S.vy*=f;S.vz*=f}}
+  if(spot.cruise&&n[2]>.96&&inDist(S.x,S.y)<0)cruise(dt);
   const dr=1-.07*dt;S.vx*=dr;S.vy*=dr;S.vz*=dr;s=speed();
   if(IN.jump){IN.jump=false;if(n[2]<.8&&S.vz>.8)S.prep=.6;else{S.vx+=n[0]*2;S.vy+=n[1]*2;S.vz+=4.9;SFX.pop();takeOff();S.z+=.03;return}}
   const vh=Math.hypot(S.vx,S.vy);if(vh>.4){let e=angDiff(Math.atan2(S.vy,S.vx),S.h);if(Math.abs(e)>Math.PI/2)e=angDiff(e,Math.PI);S.h+=e*Math.min(1,16*dt)}
@@ -78,6 +79,12 @@ function move(nx,ny){ // stops at the edge of the spot and at box sides
  if(ground(nx,ny)-S.z>.17){const v=speed();if(v>7.5&&S.inv<=0&&S.mode==='ground'){wipeout();return false}if(v>2)SFX.bump();
   if(ground(nx,S.y)-S.z>.17)S.vx*=-.35;else if(ground(S.x,ny)-S.z>.17)S.vy*=-.35;else{S.vx*=-.35;S.vy*=-.35}return true}
  S.x=nx;S.y=ny;return true}
+function cruise(dt){ // the walkway keeps you rolling and gently follows the path while no arrow is held
+ let s=speed();if(s<.4){S.vx+=Math.cos(S.h)*2*dt;S.vy+=Math.sin(S.h)*2*dt;return}
+ if(s<spot.cruise){const f=1+1.5*dt/s;S.vx*=f;S.vy*=f}
+ if(IN.turn)return;const e=.05,d=bounds(S.x,S.y),along=Math.atan2(pathY(S.x+e)-pathY(S.x-e),2*e),a=Math.atan2(S.vy,S.vx);let k=angDiff(along,a);if(Math.abs(k)>Math.PI/2)k=angDiff(k,Math.PI);
+ const gx=(bounds(S.x+e,S.y)-bounds(S.x-e,S.y))/(2*e),gy=(bounds(S.x,S.y+e)-bounds(S.x,S.y-e))/(2*e),onPath=Math.abs(S.y-pathY(S.x))<PATHW+.1,out=S.vx*gx+S.vy*gy<-.15;
+ const r=onPath?(d<1.1&&out?5:Math.abs(k)<.6?1.3:0):0;if(!r)return;const t=clamp(k,-1,1)*Math.min(1,r*dt),c=Math.cos(t),q=Math.sin(t),{vx,vy}=S;S.vx=vx*c-vy*q;S.vy=vx*q+vy*c}
 let puffs=[];function dust(n){for(let i=0;i<n;i++)puffs.push({x:S.x+(Math.random()-.5)*.5,y:S.y+(Math.random()-.5)*.5,z:S.z+.05,t:0})}
 // drawing
 const unit=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
