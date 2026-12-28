@@ -1,13 +1,13 @@
 // Skater physics: a point mass that rides the surface, flies off lips and drops back in.
 const G=13,VMAX=10.8,vmax=()=>spot.vmax||VMAX,STEP=1/240;
-const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,held:0,prep:0,bail:0,rail:null,gt:0,cool:0,z0:0,peak:0,inv:0,done:[],kgap:0,push:0,armed:false};
+const S={x:0,y:0,z:0,vx:0,vy:0,vz:0,h:0,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,held:0,prep:0,bail:0,rail:null,gt:0,cool:0,z0:0,peak:0,inv:0,done:[],sx0:0,sy0:0,free:false,side:1,kgap:0,push:0,armed:false};
 const line={pts:0,n:0,t:0};
 const speed=()=>Math.hypot(S.vx,S.vy,S.vz);
 function normal(){const[a,b]=grad(S.x,S.y),l=Math.hypot(a,b,1);return[-a/l,-b/l,1/l]}
 function spawn(){const[x,y,h]=spot.start;Object.assign(S,{x,y,z:ground(x,y),vx:Math.cos(h)*3,vy:Math.sin(h)*3,vz:0,h,mode:'ground',spin:0,air:0,up:[0,0,1],flip:null,grab:null,prep:0,bail:0,rail:null,cool:0,inv:.5,done:[]});line.pts=line.n=0;camX=camY=null;resetAnim()}
 function addTrick(name,pts){line.pts+=pts;line.n++;line.t=2.4;toast(name)}
 function wipeout(){if(S.bail>0)return;S.bail=1.15;S.mode='ground';S.vx=S.vy=S.vz=0;S.z=ground(S.x,S.y);S.flip=S.grab=S.rail=null;S.done=[];S.spin=0;line.pts=line.n=0;toast('Slam!');SFX.bail()}
-function takeOff(){S.mode='air';S.air=0;S.spin=0;S.z0=S.peak=S.z;S.flip=S.grab=null;S.done=[];S.prep=0;S.rail=null}
+function takeOff(){S.mode='air';S.air=0;S.spin=0;S.z0=S.peak=S.z;S.flip=S.grab=null;S.done=[];S.prep=0;S.rail=null;S.sx0=IN.sx;S.sy0=IN.sy;S.free=false} // a stick held through takeoff only spins once it moves
 function launchLip(){ // leaving a bowl wall: drop back in, or clear a spine into the next bowl
  const[ux,uy]=lipOut(S.x,S.y),far=ground(S.x+ux*1.5,S.y+uy*1.5)<-.3;if(S.prep>0){S.vz+=2.1;SFX.pop()}
  const T=2*S.vz/G,out=S.vx*ux+S.vy*uy,want=far?Math.max(1.7/T,out*.8):-.6/T;S.vx+=ux*(want-out);S.vy+=uy*(want-out);takeOff()}
@@ -39,6 +39,12 @@ function trickInput(dt){ // the Kick button: pushes on the ground, flips and gra
  if(IN.trickHeld){S.held+=dt;if(S.held>.17&&!S.grab&&!S.flip&&S.air>.08)S.grab={t:0,name:IN.turn<-.3?'Melon':IN.turn>.3?'Stalefish':S.z-S.z0>1.3?'Method':'Indy'};if(S.grab)S.grab.t+=dt}
  if(IN.trickUp){if(S.grab){S.done.push([S.grab.name,100+S.grab.t*350]);S.grab=null}else if(!S.flip&&S.armed&&S.held<=.17){const again=S.done.length>0,[n,p,r,y]=IN.turn<-.3?['Heelflip',220,-1,0]:IN.turn>.3?['Pop shuvit',180,0,1]:again?['360 flip',420,1,2]:['Kickflip',200,1,0];S.flip={t:0,n,p,r,y};SFX.flip()}S.held=0}
  if(S.flip){S.flip.t+=dt/.36;if(S.flip.t>=1){S.done.push([S.flip.n,S.flip.p]);S.flip=null}}}
+function stickTurn(n,s,dt){ // how hard to pivot, -1 to 1, to bring travel round to where the stick points on screen
+ const a=IN.sx,b=IN.sy/KY;let x=(a+b)/2,y=(b-a)/2,q=x*n[0]+y*n[1],z=-q*n[2];x-=q*n[0];y-=q*n[1];const l=Math.hypot(x,y,z)||1;x/=l;y/=l;z/=l;const level=n[2]>.96;
+ if(level&&s<2){S.vx+=x*5*IN.mag*dt;S.vy+=y*5*IN.mag*dt;if(s<.8)return 0} // a gentle roll from standstill; Kick gives real speed
+ const f=[S.vx/s,S.vy/s,S.vz/s],sn=n[0]*(f[1]*z-f[2]*y)+n[1]*(f[2]*x-f[0]*z)+n[2]*(f[0]*y-f[1]*x),e=Math.atan2(sn,f[0]*x+f[1]*y+f[2]*z);
+ if(!level)return .85*IN.mag*sn; // on a wall, straight back down is left alone so the wall can do its work
+ if(Math.abs(e)<2.7)S.side=Math.sign(e)||1;return IN.mag*(Math.abs(e)<2.7?clamp(e*3,-1,1):S.side)}
 function step(dt){
  S.cool=Math.max(0,S.cool-dt);S.prep=Math.max(0,S.prep-dt);S.inv=Math.max(0,S.inv-dt);
  if(S.bail>0){S.bail-=dt;IN.jump=false;if(S.bail<=0)S.inv=.6;return}
@@ -51,9 +57,10 @@ function step(dt){
  if(S.mode==='ground'){
   const n=normal();S.vz-=G*dt;let k=S.vx*n[0]+S.vy*n[1]+S.vz*n[2];S.vx-=k*n[0];S.vy-=k*n[1];S.vz-=k*n[2];
   let s=speed();
-  if(IN.turn){ // pivot: turn the direction of travel around the surface normal, or the board itself when stopped
-   if(s<.5)S.h+=IN.turn*3.6*dt;
-   else{const a=IN.turn*lerp(3.7,2.7,clamp((s-3)/6,0,1))*dt,c=Math.cos(a),d=Math.sin(a),{vx,vy,vz}=S;S.vx=vx*c+(n[1]*vz-n[2]*vy)*d;S.vy=vy*c+(n[2]*vx-n[0]*vz)*d;S.vz=vz*c+(n[0]*vy-n[1]*vx)*d}}
+  const tn=IN.turn||(IN.mag?stickTurn(n,s,dt):0);
+  if(tn){ // pivot: turn the direction of travel around the surface normal, or the board itself when stopped
+   if(s<.5)S.h+=tn*3.6*dt;
+   else{const a=tn*lerp(3.7,2.7,clamp((s-3)/6,0,1))*dt,c=Math.cos(a),d=Math.sin(a),{vx,vy,vz}=S;S.vx=vx*c+(n[1]*vz-n[2]*vy)*d;S.vy=vy*c+(n[2]*vx-n[0]*vz)*d;S.vz=vz*c+(n[0]*vy-n[1]*vx)*d}}
   if(n[2]<.96&&s>1){const f=1+PUMP*(spot.pump||1)*Math.max(0,1-s/(vmax()*.94))*dt/s;S.vx*=f;S.vy*=f;S.vz*=f} // pumping the walls builds speed by itself
   if(S.push>0){S.push-=dt;const a=KICKV/.2*dt*Math.max(0,1-speed()/(vmax()*.92));if(speed()<.4){const kx=Math.cos(S.h),ky=Math.sin(S.h);S.vx+=kx*(a+.3);S.vy+=ky*(a+.3)}else{const f=1+a/speed();S.vx*=f;S.vy*=f;S.vz*=f}}
   if(spot.cruise&&n[2]>.96&&inDist(S.x,S.y)<0)cruise(dt);
@@ -80,9 +87,9 @@ function move(nx,ny){ // stops at the edge of the spot and at box sides
   if(ground(nx,S.y)-S.z>.17)S.vx*=-.35;else if(ground(S.x,ny)-S.z>.17)S.vy*=-.35;else{S.vx*=-.35;S.vy*=-.35}return true}
  S.x=nx;S.y=ny;return true}
 function cruise(dt){ // the walkway keeps you rolling and gently follows the path while no arrow is held
- let s=speed();if(s<.4){S.vx+=Math.cos(S.h)*2*dt;S.vy+=Math.sin(S.h)*2*dt;return}
+ let s=speed();if(s<.4&&!IN.mag){S.vx+=Math.cos(S.h)*2*dt;S.vy+=Math.sin(S.h)*2*dt;return}
  if(s<spot.cruise){const f=1+1.5*dt/s;S.vx*=f;S.vy*=f}
- if(IN.turn)return;const e=.05,d=bounds(S.x,S.y),along=Math.atan2(pathY(S.x+e)-pathY(S.x-e),2*e),a=Math.atan2(S.vy,S.vx);let k=angDiff(along,a);if(Math.abs(k)>Math.PI/2)k=angDiff(k,Math.PI);
+ if(IN.turn||IN.mag)return;const e=.05,d=bounds(S.x,S.y),along=Math.atan2(pathY(S.x+e)-pathY(S.x-e),2*e),a=Math.atan2(S.vy,S.vx);let k=angDiff(along,a);if(Math.abs(k)>Math.PI/2)k=angDiff(k,Math.PI);
  const gx=(bounds(S.x+e,S.y)-bounds(S.x-e,S.y))/(2*e),gy=(bounds(S.x,S.y+e)-bounds(S.x,S.y-e))/(2*e),onPath=Math.abs(S.y-pathY(S.x))<PATHW+.1,out=S.vx*gx+S.vy*gy<-.15;
  const r=onPath?(d<1.1&&out?5:Math.abs(k)<.6?1.3:0):0;if(!r)return;const t=clamp(k,-1,1)*Math.min(1,r*dt),c=Math.cos(t),q=Math.sin(t),{vx,vy}=S;S.vx=vx*c-vy*q;S.vy=vx*q+vy*c}
 let puffs=[];function dust(n){for(let i=0;i<n;i++)puffs.push({x:S.x+(Math.random()-.5)*.5,y:S.y+(Math.random()-.5)*.5,z:S.z+.05,t:0})}
