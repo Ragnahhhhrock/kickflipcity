@@ -2,7 +2,7 @@
 
 Mobile-first isometric skateboarding game: six spots (pools, bowls, a snake run, a plaza and a beach park) and nothing else to do but skate them. Canvas 2D, no runtime dependencies.
 
-- **Steer:** tilt the phone, or drag anywhere. Arrow keys on desktop.
+- **Steer:** drag a thumb anywhere (floating stick). Arrow keys on desktop.
 - **Jump** (Space): ollie, or bigger air when pressed on a wall. **Trick** (X): tap in the air to flip, hold to grab, hold at the lip to grind.
 - Source in `src/`; `npm i && npm run build` bundles it into `public/game.js` (committed). Spots are data in `src/04-spots.js`. Look and feel is in `STYLE.md`.
 - Deployed to https://www.kickflipcity.com via Cloudflare Workers static assets (`wrangler.jsonc`).

@@ -5,10 +5,10 @@ function toast(t){toastEl.textContent=t;toastEl.classList.add('show');toastT=1.3
 function bankLine(){if(line.pts>0){const v=line.pts*line.n;if(v>(best[spot.id]||0)){best[spot.id]=v;store.set('kfc-best',best);toast('Best line '+fmt(v));SFX.best()}track('line',{spot:spot.id,score:v})}line.pts=line.n=0}
 const SOLID={person:.45,lamp:.35,bench:.9,bench2:.9,lounger:.8,umbrella:.4,ball:.4};
 function openSpot(s){spot=s;s.solid=s.props.filter(p=>SOLID[p[0]]).map(p=>[p[1],p[2],SOLID[p[0]]]);s.lines=(s.rails||[]).concat((s.boxes||[]).filter(b=>[C.coral,C.teal,C.yellow].includes(b[6])).flatMap(b=>{const z=b[4]+b[5];return b[2]-b[0]>b[3]-b[1]?[[b[0],b[1],z,b[2],b[1],z],[b[0],b[3],z,b[2],b[3],z]]:[[b[0],b[1],z,b[0],b[3],z],[b[2],b[1],z,b[2],b[3],z]]}));bake();spawn();releaseInput()}
-async function start(i){audioInit();if(!tiltAsked)await enableTilt();else tiltRecenter();openSpot(SPOTS[i]);state='skate';ui.hidden=true;hud.hidden=false;ctl.hidden=false;toast(spot.name);$('hint').hidden=!!store.get('kfc-hint',0);store.set('kfc-last',i);track('spot_start',{spot:spot.id})}
-function menu(){if(spot)bankLine();state='menu';releaseInput();rollSound(0);ui.hidden=false;hud.hidden=true;ctl.hidden=true;document.querySelectorAll('.spot').forEach((b,i)=>{const v=best[SPOTS[i].id];b.querySelector('small').textContent=v?'Best '+fmt(v):SPOTS[i].note});tiltUI()}
+function start(i){audioInit();openSpot(SPOTS[i]);state='skate';ui.hidden=true;hud.hidden=false;ctl.hidden=nub.hidden=false;toast(spot.name);$('hint').hidden=!!store.get('kfc-hint',0);store.set('kfc-last',i);track('spot_start',{spot:spot.id})}
+function menu(){if(spot)bankLine();state='menu';releaseInput();rollSound(0);ui.hidden=false;hud.hidden=true;ctl.hidden=nub.hidden=true;document.querySelectorAll('.spot').forEach((b,i)=>{const v=best[SPOTS[i].id];b.querySelector('small').textContent=v?'Best '+fmt(v):SPOTS[i].note})}
 function buildMenu(){const w=$('spots');SPOTS.forEach((s,i)=>{const b=document.createElement('button');b.className='spot';b.innerHTML=`<canvas width="320" height="196"></canvas><b>${s.name}</b><small></small>`;b.onclick=()=>start(i);w.appendChild(b);thumb(b.firstChild,s)})}
-$('menuBtn').onclick=menu;$('tiltBtn').onclick=()=>{tiltRecenter();toast('Tilt centred')};$('tiltT').onclick=toggleTilt;
+$('menuBtn').onclick=menu;
 const muteUI=()=>{$('muteBtn').setAttribute('aria-pressed',muted);$('mx').style.display=muted?'':'none'};$('muteBtn').onclick=()=>{muted=!muted;store.set('kfc-mute',muted?1:0);muteUI()};
 $('hint').onclick=()=>{$('hint').hidden=true;store.set('kfc-hint',1)};
 function tick(dt){ // fixed physics steps

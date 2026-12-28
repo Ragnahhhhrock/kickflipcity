@@ -1,7 +1,7 @@
 {
   "name": "Kickflip City",
   "short_name": "Kickflip City",
-  "description": "Skate pools, bowls and parks. Tilt to steer.",
+  "description": "Skate pools, bowls and parks.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
