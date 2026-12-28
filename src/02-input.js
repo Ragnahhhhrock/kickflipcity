@@ -3,16 +3,15 @@
 const IN={turn:0,sx:0,sy:0,mag:0,jump:false,trick:false,trickHeld:false,trickUp:false};
 const keys={},ctl=$('ctl'),pad=$('pad'),padSides=[$('bL'),$('bR')];let padId=null,padSide=0;
 function setPad(side){padSide=side;padSides[0].classList.toggle('on',side<0);padSides[1].classList.toggle('on',side>0)}
-// The stick rests bottom left and moves to wherever the thumb lands on the left side. The skater turns toward where it points.
+// The stick is fixed bottom left; only the knob moves. A touch on it or just beside it takes hold. The skater turns toward where it points.
 const STICK=52,nub=$('nub'),knob=nub.firstElementChild;let stickId=null,ox=0,oy=0,cx=0,cy=0;
-const restStick=()=>{stickId=null;IN.sx=IN.sy=IN.mag=0;nub.classList.remove('on');nub.style.transform=knob.style.transform=''};
-ctl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||stickId!==null||e.target!==ctl||e.clientX>innerWidth*.6)return;audioInit();stickId=e.pointerId;ox=cx=e.clientX;oy=cy=e.clientY;nub.classList.add('on');try{ctl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+const restStick=()=>{stickId=null;IN.sx=IN.sy=IN.mag=0;nub.classList.remove('on');knob.style.transform=''};
+ctl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||stickId!==null||e.target!==ctl)return;const r=nub.getBoundingClientRect();ox=r.left+r.width/2;oy=r.top+r.height/2;if(Math.hypot(e.clientX-ox,e.clientY-oy)>r.width/2+28)return;audioInit();stickId=e.pointerId;cx=e.clientX;cy=e.clientY;nub.classList.add('on');try{ctl.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 ctl.addEventListener('pointermove',e=>{if(e.pointerId===stickId){cx=e.clientX;cy=e.clientY}});
 for(const t of['pointerup','pointercancel','lostpointercapture'])ctl.addEventListener(t,e=>{if(e.pointerId===stickId)restStick()});
-function readStick(){ // the base trails a thumb that drags past the rim
- const l=Math.hypot(cx-ox,cy-oy);if(l>STICK*1.4){ox+=(cx-ox)/l*(l-STICK*1.4);oy+=(cy-oy)/l*(l-STICK*1.4)}
+function readStick(){
  const x=cx-ox,y=cy-oy,d=Math.hypot(x,y),k=d>STICK?STICK/d:1,m=d<8?0:Math.min(1,(d-8)/(STICK-14));IN.mag=m;IN.sx=d?x/d*m:0;IN.sy=d?y/d*m:0;
- nub.style.transform=`translate(${ox-nub.offsetLeft-60}px,${oy-nub.offsetTop-60}px)`;knob.style.transform=`translate(${x*k}px,${y*k}px)`}
+ knob.style.transform=`translate(${x*k}px,${y*k}px)`}
 const releaseInput=()=>{padId=null;setPad(0);restStick();IN.turn=0;IN.jump=IN.trick=IN.trickHeld=IN.trickUp=false;for(const k in keys)keys[k]=0};
 // both arrows are one pad, so a thumb can slide from one to the other without lifting
 const padAt=e=>{const r=pad.getBoundingClientRect();setPad(e.clientX<r.left+r.width/2?-1:1)};
